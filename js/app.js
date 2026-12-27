@@ -18,20 +18,20 @@
   const temas = Temas.TEMAS.map(t => ({ ...t, color: COLORES[t.color], largo: 0, onda: null, hot: null }));
   function siguienteColor() { const usados = temas.slice(-5).map(t => t.color); return COLORES.find((c, i) => i < 7 && !usados.includes(c)) || COLORES[temas.length % 7]; }
   const claveDe = f => f.name + '|' + f.size + '|' + f.lastModified, nuevoId = () => 'u' + Math.random().toString(36).slice(2), porFecha = (a, b) => (b.fecha || 0) - (a.fecha || 0), suelta = t => !!t.lote && !t.guardado; // suelta: se ve en la lista, pero todavía no está guardada
-  /* las propias van primero, con las últimas arriba; después las de tu carpeta que no has guardado, y al final las incluidas */
-  const enOrden = () => { const p = temas.filter(t => t.archivo).sort(porFecha); return [...p.filter(t => !suelta(t)), ...p.filter(suelta), ...temas.filter(t => !t.archivo)]; };
+  /* primero lo que trajiste de Audius en esta visita; después las propias, con las últimas arriba; las de tu carpeta que no has guardado, y al final las incluidas */
+  const enOrden = () => { const p = temas.filter(t => t.archivo).sort(porFecha), m = p.filter(t => !t.audius); return [...p.filter(t => t.audius), ...m.filter(t => !suelta(t)), ...m.filter(suelta), ...temas.filter(t => !t.archivo)]; };
   /* recuerda una canción propia en este navegador, con su ritmo y sus marcas ya corregidas. Las copias van de a una */
   let avisoCupo = false, fila1 = Promise.resolve();
   const enFila = f => (fila1 = fila1.then(f).catch(() => {})), guardarTema = t => enFila(() => guardarUna(t));
   async function guardarUna(t) {
-    if (!t || !t.archivo || t.fuera) return; if (!t.guardado && await Memoria.espacio() < t.archivo.size * 1.2) return faltaCupo(); if (t.lote && !t.guardado) t.fecha = Date.now();
+    if (!t || !t.archivo || t.fuera || t.audius) return; /* lo de Audius no se guarda: dura mientras la página esté abierta */ if (!t.guardado && await Memoria.espacio() < t.archivo.size * 1.2) return faltaCupo(); if (t.lote && !t.guardado) t.fecha = Date.now();
     const de = [...sp.fijos].find(x => x[1] === t), ok = await Memoria.guardar({ clave: t.clave, nombre: t.nombre, estilo: t.estilo, bpm: t.bpm, ini: t.ini || 0, largo: t.largo, sr: t.sr || 0, onda: t.onda, golpes: t.golpes || null, gan: t.gan || 0, bajo: t.bajo || 0, seguro: t.seguro === undefined ? 1 : t.seguro, mapa: t.mapa || null, nota: t.nota === undefined ? null : t.nota, notaFija: !!t.notaFija, hot: t.hot, claves: t.claves || null, color: t.color, uri: de ? de[0] : '', va: t.va || 0, fijo: !!t.fijo, exacto: t.exacto || 0, proyecto: t.proyecto || '', fecha: t.fecha }, t.guardado ? null : t.archivo);
     if (t.fuera) Memoria.quitar(t.clave); else if (ok) { const era = suelta(t); t.guardado = true; t.lote = false; if (era) pintarLista(); } else if (!t.guardado) faltaCupo();
   }
   function faltaCupo(son) { if (avisoCupo) return; avisoCupo = true; decir(son ? 'Puedes usar este sonido, pero aquí no se pudo guardar para la próxima vez.' : 'Puedes mezclar esta canción, pero aquí no se pudo guardar para la próxima vez.', 6); }
   function quitarTema(t) {
     const i = temas.indexOf(t); if (i < 0) return; const enAuto = colaAuto().includes(t); temas.splice(i, 1); t.fuera = true; if (enAuto) guardarAuto(colaAuto().filter(x => x !== t)); else if (Auto.on) Auto.lista(Auto.E.cola.filter(x => x !== t)); for (const [u, x] of [...sp.fijos]) if (x === t) sp.fijos.delete(u); if (t.guardado) Memoria.quitar(t.clave); masDe = null;
-    trasQuitar('#lista', () => { cruzar(); pintarLista(); pintarSp(); }); decir('“' + t.nombre + '” ya no está en tu música. El archivo original sigue en tu equipo.', 5);
+    trasQuitar('#lista', () => { cruzar(); pintarLista(); pintarSp(); }); decir(t.audius ? '“' + t.nombre + '” ya no está en tu lista. Puedes volver a buscarla en Audius.' : '“' + t.nombre + '” ya no está en tu música. El archivo original sigue en tu equipo.', 5); if (t.audius) pintarAd();
   }
   /* al sacar una fila, el foco del teclado pasa a la que queda en su lugar */
   function trasQuitar(lista, pintar) { const ul = $(lista), a = document.activeElement, li = a && ul.contains(a) && a.closest('li'), k = li ? [...ul.children].indexOf(li) : -1; pintar(); if (k < 0) return; const q = [...ul.children].slice(Math.min(k, ul.children.length - 1)).concat([...ul.children]).map(x => x.querySelector('[data-k$=m]')).find(Boolean); if (q) q.focus({ preventScroll: true }); }
@@ -171,7 +171,7 @@
   /* en los ratos libres se prepara el tema que sigue, para el plato que está callado */
   if (!(navigator.deviceMemory < 4)) setInterval(() => { if (document.hidden || enEstudio || Auto.on || !$('#inicio').hidden || !Motor.rej.lista || Motor.grabando()) return; const id = ['B', 'A'].find(i => !suena(i)); if (id) Motor.adelantar(X.candidato(id).t); }, 2500);
   /* cola: de qué lista salió, para que "Otro tema" siga por la misma */
-  function cargar(id, t, cola) { if (Auto.on && ['suena', 'mezcla'].includes(Auto.E.etapa)) { if (Auto.pedir(t)) decir('“' + t.nombre + '” entra después de esta.', 4); else decir('“' + t.nombre + '” ya está sonando.', 4); return; } if (est[id].girando && mez[id].vol > 0.05 && !est[id].previa) { decir('Pausa el plato ' + id + ' antes de cambiar el tema.', 4); return; } S.p[id].v = 0; S.p[id].cola = cola || ''; Motor.cargar(id, t); }
+  function cargar(id, t, cola) { if (Motor.grabando() && noGraba(t)) { decir('Mientras grabas no se puede usar “' + t.nombre + '”: su artista no permite copias.', 7); return; } if (Auto.on && ['suena', 'mezcla'].includes(Auto.E.etapa)) { if (Auto.pedir(t)) decir('“' + t.nombre + '” entra después de esta.', 4); else decir('“' + t.nombre + '” ya está sonando.', 4); return; } if (est[id].girando && mez[id].vol > 0.05 && !est[id].previa) { decir('Pausa el plato ' + id + ' antes de cambiar el tema.', 4); return; } S.p[id].v = 0; S.p[id].cola = cola || ''; Motor.cargar(id, t); }
 
   /* ---------- la mezcla automática ----------
      Mueve los mismos controles de la mesa. Aquí se le cuenta qué tienes tomado tú, para que no te lo quite */
@@ -268,7 +268,7 @@
   const vaciarPad = i => { X.cortes[i] = null; Motor.ponerCorte(i, null); Memoria.quitarCorte(i); };
   async function ponerCorte(c, mudo) {
     await Motor.ponerCorte(c.i, c); X.cortes[c.i] = c; X.banco = 'cortes'; recordar({ banco: 'cortes' }); rehacerPads(); const aqui = mesa.id === 'pads', queda = '“' + c.nombre + '” quedó en el pad ' + (c.i + 1) + (aqui ? '. Tócalo para que suene.' : ' de la mesa Pads.');
-    const guardado = await Memoria.guardarCorte(c); if (mudo) return; decir(queda + (guardado ? '' : ' Aquí no se pudo guardar para la próxima vez.'), 6, aqui ? {} : { boton: 'Ir a los pads', hacer: () => elegirMesa('pads') });
+    const prestado = /^audius:/.test(c.clave || ''), guardado = prestado || await Memoria.guardarCorte(c); if (mudo) return; decir(queda + (prestado ? ' Dura hasta que cierres la página.' : guardado ? '' : ' Aquí no se pudo guardar para la próxima vez.'), 6, aqui ? {} : { boton: 'Ir a los pads', hacer: () => elegirMesa('pads') });
   }
   Cortador.preparar({
     canciones: enOrden, sonidos: misSonidos, abrirSonido, recuerdo: memo.corte, async traer(l) { return (await entrar(l, { mudo: true }))[0] || null; },
@@ -282,6 +282,8 @@
 
   /* ---------- estado que se dibuja ---------- */
   const sp = { abierto: false, conectado: false, leyendo: false, pegar: false, listas: [], canciones: [], fijos: new Map(), uri: '', cursor: '', total: 0, leidas: 0, fuera: 0, turno: 0, falla: '', para: null, orden: memo.spOrden || 'lista' };
+  /* Audius: lo que se buscó y lo que está llegando. bajan: de cada canción que viene en camino, cuánto ha llegado */
+  const ad = { abierto: false, q: '', genero: memo.adGenero || '', calzan: false, graban: false, usadas: [], pedidas: false, canciones: [], desde: 0, sigue: false, populares: false, leyendo: false, vista: false, falla: '', encerrada: false, turno: 0, bajan: new Map() };
   const S = { t: 0, parpadeo: false, luz: new Set(), p: {} };
   IDS.forEach((id, i) => { S.p[id] = { color: COLORES[i ? 0 : 1], titulo: '', estilo: '', bpm: 0, angulo: 0, anguloPlato: 0, golpe: 0, compas: 0, pulsoN: 0, nivel: 0, quedan: '0:00', bpmTxt: '' }; });
   function actualizar(dt) {
@@ -661,11 +663,11 @@
       if (!ajuste && t - avisoDist > 25000 && vistas > 90) { if (palmaM < 0.045) { avisoDist = t; decir('Te veo lejos: acércate un poco a la cámara para que tome mejor.', 5); } else if (palmaM > 0.3) { avisoDist = t; decir('Estás muy cerca: aléjate un poco para que la mano entera quepa en la imagen.', 5); } }
     } else if (vistas && t - avisoManos > 9000) { avisoManos = t + 20000; decir('No veo tus manos. Aléjate un poco o busca más luz.', 5); }
   });
-  Motor.en('error', e => { if (Auto.on && Auto.fallo(e.pista)) decir('No pude abrir “' + e.pista.nombre + '”, así que sigo con la próxima.', 6); else decir('No pude abrir “' + e.pista.nombre + '”. Prueba con otro archivo.', 6); });
+  Motor.en('error', e => { if (Auto.on && Auto.fallo(e.pista)) decir('No pude abrir “' + e.pista.nombre + '”, así que sigo con la próxima.', 6); else decir('No pude abrir “' + e.pista.nombre + '”. Prueba con ' + (e.pista.audius ? 'otra canción.' : 'otro archivo.'), 6); });
   Motor.en('lejos', m => decir('El tempo de estos temas es muy distinto (' + coma(m.a, 0) + ' y ' + coma(m.b, 0) + ' bpm), así que suenan sin sincronizar.', 6));
   Motor.en('fin', m => { if (!guia && !Auto.on) decir('Se acabó el tema del plato ' + m.id + '.', 4); });
-  Motor.en('cargado', ({ id, pista }) => { guardarTema(pista); Motor.orden(id, { o: 'sync', v: X.sync[id] }); Motor.orden(id, { o: 'cuantizar', v: cuantizar }); Motor.orden(id, { o: 'tono', v: tono }); Motor.pad({ o: 'cuantizar', v: cuantizar }); pintarLista(); });
-  Motor.en('cargando', () => { pintarLista(); if (sp.abierto) pintarSp(); });
+  Motor.en('cargado', ({ id, pista }) => { guardarTema(pista); Motor.orden(id, { o: 'sync', v: X.sync[id] }); Motor.orden(id, { o: 'cuantizar', v: cuantizar }); Motor.orden(id, { o: 'tono', v: tono }); Motor.pad({ o: 'cuantizar', v: cuantizar }); pintarLista(); pintarAd(); });
+  Motor.en('cargando', () => { pintarLista(); if (sp.abierto) pintarSp(); pintarAd(); });
 
   /* dibujo de la tarjeta de inicio: una mano que toma y mueve una perilla */
   const POSES = { abierta: [-0.43,1.45,-0.15,1.22,0.04,0.91,0.17,0.62,0.29,0.41,-0.35,0.46,-0.3,0.06,-0.29,-0.19,-0.29,-0.41,-0.6,0.46,-0.71,0.03,-0.78,-0.24,-0.86,-0.46,-0.8,0.56,-1.01,0.23,-1.15,0.01,-1.26,-0.19,-0.95,0.73,-1.18,0.54,-1.32,0.41,-1.44,0.28], pellizco: [-0.54,1.18,-0.27,0.9,-0.06,0.6,0.06,0.32,0.05,0.06,-0.5,0.23,-0.38,-0.1,-0.2,-0.13,-0.05,-0.06,-0.71,0.18,-0.74,-0.28,-0.7,-0.58,-0.67,-0.83,-0.91,0.23,-1.01,-0.19,-1.01,-0.47,-0.98,-0.7,-1.1,0.36,-1.32,0.08,-1.43,-0.13,-1.49,-0.33] }; // 21 puntos de una mano
@@ -759,11 +761,11 @@
     const id = manda(), ref = id && est[id].pista, junto = porCalce && !!ref, nivel = junto ? new Map(temas.map(t => [t, t === ref ? 3 : calce(id, t.bpm, t)])) : null; $('#calzan').hidden = !ref; $('#calzan-nota').hidden = !junto; $('#lista').classList.toggle('junta', junto);
     const calza = filtro('#buscar'), todos = junto ? enOrden().sort((a, b) => nivel.get(b) - nivel.get(a)) : enOrden(), l = todos.filter(t => calza(Parejas.plano(t.nombre + ' ' + t.estilo))), sobran = l.length - TOPE, sueltos = l.filter(suelta), hayPropias = temas.some(x => x.archivo); $('#buscar').hidden = temas.length < 17;
     const filas = []; let antes = null; for (const t of l.slice(0, TOPE)) {
-      const n = junto && nivel.get(t), g = junto ? ['Las demás', 'Calzan en ritmo', 'Calzan perfecto', 'Suena ahora'][n] : !t.archivo ? 'Temas incluidos' : suelta(t) ? deCarpeta(sueltos) : 'Tus canciones'; if (g !== antes && (hayPropias || junto)) filas.push(grupo(g, !junto && t.archivo && suelta(t) ? sueltos : null, () => guardarTodo(sueltos, guardarTema))); antes = g;
+      const n = junto && nivel.get(t), g = junto ? ['Las demás', 'Calzan en ritmo', 'Calzan perfecto', 'Suena ahora'][n] : !t.archivo ? 'Temas incluidos' : t.audius ? 'De Audius, hasta que cierres la página' : suelta(t) ? deCarpeta(sueltos) : 'Tus canciones'; if (g !== antes && (hayPropias || junto)) filas.push(grupo(g, !junto && t.archivo && suelta(t) ? sueltos : null, () => guardarTodo(sueltos, guardarTema))); antes = g;
       const seg = t.largo ? t.largo / (t.sr || Motor.sr) : 0;
-      filas.push(fila({ tema: t, k: t.id, nombre: t.nombre, detalle: [t.estilo === 'Tu música' ? '' : t.estilo, t.bpm ? coma(t.bpm, t.bpm % 1 ? 1 : 0) + '\u00a0bpm' + (t.archivo && !Auto.seguro(t) ? ' por confirmar' : '') : t.midiendo ? 'midiendo el tempo…' : 'tempo por medir', elTono(t), seg ? reloj(seg) : ''].filter(Boolean).join(' · '), calce: { bpm: t.bpm, tema: t },
-        acciones: t.archivo && (suelta(t) ? [['Guardar', 'g', 'Guardar ' + t.nombre, () => { guardarTema(t); medirPropias(); }]] : [['Cortar un pedazo', 'c', 'Cortar un pedazo de ' + t.nombre + ' para un pad', () => cortarDe(t)]]),
-        mas: t.archivo && [...(suelta(t) ? [['Cortar un pedazo', 'c', () => cortarDe(t)]] : []), ['Cambiar nombre', 'n', () => editar(t)], ...(seg && seg < 90 ? [['Usar como sonido', 'x', () => pasarASonido(t)]] : []), ['Quitar', 'q', () => quitarTema(t)]] }));
+      filas.push(fila({ tema: t, k: t.id, nombre: t.nombre, url: t.audius ? t.audius.url : '', detalle: [t.estilo === 'Tu música' ? '' : t.estilo, t.bpm ? coma(t.bpm, t.bpm % 1 ? 1 : 0) + '\u00a0bpm' + (t.archivo && !Auto.seguro(t) ? ' por confirmar' : '') : t.midiendo ? 'midiendo el tempo…' : 'tempo por medir', elTono(t), seg ? reloj(seg) : ''].filter(Boolean).join(' · '), calce: { bpm: t.bpm, tema: t },
+        acciones: t.audius ? [['Quitar', 'q', 'Quitar ' + t.nombre + ' de tu lista', () => quitarTema(t)]] : t.archivo && (suelta(t) ? [['Guardar', 'g', 'Guardar ' + t.nombre, () => { guardarTema(t); medirPropias(); }]] : [['Cortar un pedazo', 'c', 'Cortar un pedazo de ' + t.nombre + ' para un pad', () => cortarDe(t)]]),
+        mas: !t.audius && t.archivo && [...(suelta(t) ? [['Cortar un pedazo', 'c', () => cortarDe(t)]] : []), ['Cambiar nombre', 'n', () => editar(t)], ...(seg && seg < 90 ? [['Usar como sonido', 'x', () => pasarASonido(t)]] : []), ['Quitar', 'q', () => quitarTema(t)]] }));
     }
     repintar($('#lista'), filas); marcarCalce(); pintarPeso(); pintarListaAuto();
     const m = $('#lista-mas'); m.textContent = sobran > 0 ? 'Hay ' + sobran + ' canciones más. Escribe arriba para encontrarlas.' : l.length ? '' : 'Ninguna canción se llama así.'; m.hidden = !m.textContent;
@@ -800,7 +802,7 @@
   let porCalce = false, firma = ''; const firmar = () => { const id = manda(); return id ? id + est[id].pista.id + Math.round(est[id].bpm * est[id].tempo) + tono : ''; }; // cambia cuando hay que volver a ordenar
   function marcarCalce() {
     const id = manda(), f = firmar(); if (f !== firma) { firma = f; $('#calzan').hidden = !id; if (porCalce) { pintarLista(); return; } if (sp.orden === 'calzan' && sp.canciones.length) { pintarSp(); return; } }
-    for (const li of [...$('#lista').children, ...$('#sp-canciones').children]) { const c = li._c; if (!c) continue; const n = id ? calce(id, c.bpm, c.tema) : 0; li.classList.toggle('calza', n > 0); li.classList.toggle('justo', n > 1); if (n) li._z.textContent = (n > 1 ? 'calza perfecto con ' : 'calza en ritmo con ') + id; }
+    for (const li of [...$('#lista').children, ...$('#sp-canciones').children, ...$('#ad-lista').children]) { const c = li._c; if (!c) continue; const n = id ? calce(id, c.bpm, c.tema) : 0; li.classList.toggle('calza', n > 0); li.classList.toggle('justo', n > 1); if (n) li._z.textContent = (n > 1 ? 'calza perfecto con ' : 'calza en ritmo con ') + id; }
   }
   function pintarSp() {
     const l = ordenadas(), n = l.filter(c => c.tema).length, hay = temas.some(t => t.archivo), a = $('#sp-aviso');
@@ -826,7 +828,56 @@
     } catch (e) { if (turno !== sp.turno) return; sp.falla = Spotify.explicar(e); }
     sp.leyendo = false; pintarSp();
   }
-  function mostrarMusica(k) { sp.abierto = k === 'sp'; $('#p-entra').hidden = sp.abierto || k === 'auto'; $('#peso').hidden = k === 'auto'; for (const x of ['mias', 'auto', 'son', 'sp']) { $('#p-' + x).hidden = x !== k; $('#v-' + x).setAttribute('aria-pressed', x === k); } if (sp.abierto) { pintarSp(); if (memo.spUri && !sp.conectado && !sp.falla) traerListas(); } }
+  /* ---------- Audius: música que se busca en línea, para mezclar sin tener el archivo ----------
+     Suena mientras la página esté abierta y no se guarda. De lo usado solo se recuerda su número, para volver a pedirlo.
+     Mezclar no deja copia; grabar sí. Por eso en una grabación solo entran las que su artista deja copiar */
+  const temaAd = c => temas.find(t => t.clave === 'audius:' + c.id), ritmoQueSuena = () => { const id = manda(), r = id ? est[id].bpm * est[id].tempo : 0; return r > 40 ? { id, r } : null; };
+  const idsAd = () => (Array.isArray(memo.adUsadas) ? memo.adUsadas : []).map(x => typeof x === 'string' ? x : x && x.id).filter(x => typeof x === 'string' && /^[A-Za-z0-9]{1,24}$/.test(x)), noGraba = t => !!t && !!t.audius && !Audius.seGraba(t.audius);
+  async function pedirUsadas() { if (ad.pedidas) return; ad.pedidas = true; const ids = idsAd(); if (!ids.length) return; try { const l = await Audius.porIds(ids), ya = new Set(ad.usadas.map(c => c.id)); ad.usadas.push(...l.filter(c => !ya.has(c.id))); pintarAd(); } catch (_) { ad.pedidas = false; /* se intenta de nuevo al volver a abrir */ } }
+  async function buscarAd(mas) {
+    const turno = ++ad.turno, s = ad.calzan && ritmoQueSuena(); ad.leyendo = true; ad.falla = ''; if (!mas) { ad.canciones = []; ad.desde = 0; ad.sigue = false; } pintarAd();
+    try {
+      for (let vez = 0, antes = ad.canciones.length; vez < 4; vez++) { // de las que se pueden grabar hay pocas por página: se piden varias seguidas hasta juntar un puñado
+        const r = await Audius.buscar({ q: ad.q, genero: ad.genero, bpm: s ? [s.r / 1.06, s.r * 1.06] : null, graban: ad.graban, desde: ad.desde }); if (turno !== ad.turno) return;
+        const ya = new Set(ad.canciones.map(c => c.id)); ad.canciones.push(...r.canciones.filter(c => !ya.has(c.id))); ad.desde += r.vistas; ad.sigue = r.sigue; ad.populares = r.populares; ad.vista = true; if (!ad.graban || !r.sigue || ad.canciones.length - antes >= 8) break;
+      }
+    } catch (e) { if (turno !== ad.turno || (e && e.name === 'AbortError')) return; ad.falla = Audius.explicar(e); ad.encerrada = !!e && e.code === 'sin_red' && Audius.encerrada(); }
+    ad.leyendo = false; pintarAd();
+  }
+  /* trae una canción y la deja entre las tuyas. Con plato, además la carga ahí */
+  async function traerAd(c, plato) {
+    let t = temaAd(c); if (plato && !Auto.on && est[plato].girando && mez[plato].vol > 0.05 && !est[plato].previa) { decir('Pausa el plato ' + plato + ' antes de cambiar el tema.', 4); return; }
+    if (!t) {
+      if (ad.bajan.has(c.id)) return; ad.bajan.set(c.id, 0); pintarAd(); decir('Trayendo “' + c.nombre + '” desde Audius…', 0);
+      try {
+        const f = await Audius.bajar(c, (n, total) => { const p = total ? Math.min(99, Math.floor(n / total * 100)) : 0; if (p === ad.bajan.get(c.id)) return; ad.bajan.set(c.id, p); for (const li of $('#ad-lista').children) if (li._id === c.id && li._e) li._e.textContent = 'Trayéndola… ' + p + ' %'; });
+        t = temaAd(c); if (!t) { t = { id: nuevoId(), nombre: c.nombre, estilo: c.artista + ' · Audius', bpm: 0, tono: '', color: siguienteColor(), clave: 'audius:' + c.id, fecha: Date.now(), archivo: f, largo: 0, onda: null, hot: null, lote: false, carpeta: '', audius: c, claves: Parejas.claves(f.name, { t: c.nombre, a: c.artista }) }; temas.push(t); }
+        recordar({ adUsadas: [c.id, ...idsAd().filter(x => x !== c.id)].slice(0, 24) }); ad.usadas = [c, ...ad.usadas.filter(x => x.id !== c.id)];
+      } catch (e) { ad.bajan.delete(c.id); pintarAd(); decir(Audius.explicar(e), 7); return; }
+      ad.bajan.delete(c.id); cruzar(); pintarLista(); pintarSp(); pintarAd();
+    }
+    if (plato) { callar(); cargar(plato, t); } else decir('“' + t.nombre + '” quedó entre tus canciones hasta que cierres la página.', 5); medirPropias();
+  }
+  function filaAd(c, pre) {
+    const t = temaAd(c), li = document.createElement('li'), d = document.createElement('span'), n = document.createElement('div'), b = document.createElement(c.url ? 'a' : 'b'), s = document.createElement('small'), z = document.createElement('span'), e = document.createElement('small'), r = document.createElement('div'), k = 'ad' + pre + c.id, p = ad.bajan.get(c.id);
+    d.className = t ? 'd' : 'd no'; if (t) li.style.setProperty('--c', t.color); else if (c.caratula) { const im = new Image(); im.alt = ''; im.width = im.height = 40; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onload = () => d.classList.add('foto'); im.onerror = () => im.remove(); im.src = c.caratula; d.append(im); }
+    b.textContent = c.nombre; if (c.url) { b.href = c.url; b.target = '_blank'; b.rel = 'noopener'; }
+    s.textContent = [c.artista, reloj(c.seg), c.bpm ? coma(c.bpm, 0) + '\u00a0bpm' : '', Tonos.nombre(c.nota), Audius.licencia(c).corta, Audius.seGraba(c) ? 'se puede grabar' : ''].filter(Boolean).join(' · '); z.className = 'cz'; s.append(z); li._z = z; li._c = { bpm: t && t.bpm || c.bpm, tema: t || (c.nota >= 0 ? { nota: c.nota } : null) };
+    e.className = 'trae'; e.hidden = p === undefined; e.textContent = p === undefined ? '' : 'Trayéndola… ' + p + ' %'; e.setAttribute('role', 'status'); li._e = e; li._id = c.id; n.append(b, s, e); r.className = 'r';
+    for (const id of IDS) { const q = document.createElement('button'); q.textContent = id; q.dataset.k = k + id; q.disabled = p !== undefined; q.setAttribute('aria-label', 'Cargar ' + c.nombre + ' en el plato ' + id); q.setAttribute('aria-pressed', !!t && est[id].pista === t); q.onclick = () => { Motor.iniciar(); despertar(); traerAd(c, id); }; r.append(q); }
+    if (!t && p === undefined) n.append(acciones(k, c.nombre, [['Dejarla en mi lista', 'g', 'Dejar ' + c.nombre + ' entre tus canciones, sin cargarla', () => { Motor.iniciar(); despertar(); traerAd(c); }]]));
+    li.append(d, n, r); return li;
+  }
+  function pintarAd() {
+    if (!ad.abierto) return; const s = ritmoQueSuena(), a = $('#ad-aviso'), cz = $('#ad-calzan'), m = $('#ad-mas'), usadas = !ad.q && !(ad.calzan && s) && !ad.graban && !ad.falla ? ad.usadas.slice(0, 6) : [], filas = []; $('#ad-graban').setAttribute('aria-pressed', ad.graban);
+    cz.hidden = !s && !ad.calzan; cz.setAttribute('aria-pressed', ad.calzan); cz.textContent = s ? 'Solo las que calzan con el plato ' + s.id : 'Solo las que calzan';
+    if (usadas.length) { filas.push(grupo('Las últimas que usaste')); for (const c of usadas) filas.push(filaAd(c, 'u')); }
+    if (ad.canciones.length) { filas.push(grupo(ad.populares ? 'Lo más escuchado esta semana' : 'Lo que encontré')); for (const c of ad.canciones) filas.push(filaAd(c, 'r')); }
+    repintar($('#ad-lista'), filas); $('#ad-ir').disabled = ad.leyendo && !ad.canciones.length;
+    a.textContent = ad.falla ? ad.falla : ad.leyendo && !ad.canciones.length ? 'Buscando en Audius…' : ad.vista && !ad.canciones.length ? (ad.calzan && s ? 'No encontré canciones a ese ritmo. Prueba sin ese filtro.' : ad.graban ? 'No encontré canciones así que se puedan grabar. Prueba con otras palabras o sin ese filtro.' : 'No encontré canciones así. Prueba con otras palabras.') : ''; a.hidden = !a.textContent; a.classList.toggle('alerta', !!ad.falla);
+    $('#ad-publica').hidden = !(ad.falla && ad.encerrada); m.hidden = !ad.sigue || !ad.canciones.length || !!ad.falla; m.disabled = ad.leyendo; m.textContent = ad.leyendo ? 'Buscando…' : 'Mostrar más'; marcarCalce();
+  }
+  function mostrarMusica(k) { sp.abierto = k === 'sp'; ad.abierto = k === 'ad'; $('#p-entra').hidden = sp.abierto || ad.abierto || k === 'auto'; $('#peso').hidden = k === 'auto' || ad.abierto; for (const x of ['mias', 'auto', 'son', 'sp']) { $('#p-' + x).hidden = x !== k; $('#v-' + x).setAttribute('aria-pressed', x === k || (ad.abierto && x === 'mias')); } $('#p-ad').hidden = !ad.abierto; if (sp.abierto) { pintarSp(); if (memo.spUri && !sp.conectado && !sp.falla) traerListas(); } if (ad.abierto) { pintarAd(); if (!ad.vista && !ad.leyendo) buscarAd(); pedirUsadas(); } }
   $('#v-auto').onclick = () => { mostrarMusica('auto'); pintarListaAuto(); }; $('#au-partir').onclick = () => { if (Auto.on) pararAuto(); else empezarAuto(); }; $('#au-buscar').oninput = pintarListaAuto; const modoAuto = v => { Auto.corta = v; recordar({ auto: { l: autoIds, corta: v } }); pintarListaAuto(); pintarAuto(); }; $('#au-toda').onclick = () => modoAuto(false); $('#au-rato').onclick = () => modoAuto(true);
   $('#auto-ver').onclick = () => { if (!$('#musica').hidden && !$('#p-auto').hidden) { abrir('musica', false); return; } mostrarMusica('auto'); abrir('musica', true); pintarListaAuto(); }; $('#auto-para').onclick = () => pararAuto(); $('#auto-ya').onclick = () => { despertar(); ['mano', 'pausa'].includes(Auto.E.etapa) ? Auto.seguir() : Auto.ahora(); pintarAuto(); };
   $('#sp-auto').onclick = () => { const l = colaSp(); guardarAuto(l); empezarAuto(l); };
@@ -835,6 +886,10 @@
   $('#sp-lista').onchange = e => elegirLista(e.target.value); $('#sp-orden').value = sp.orden; $('#sp-orden').onchange = e => { sp.orden = e.target.value; recordar({ spOrden: sp.orden }); pintarSp(); };
   $('#sp-enlace').onchange = e => { const u = Spotify.uriDe(e.target.value); if (u) elegirLista(u); else if (e.target.value.trim()) { sp.falla = ''; $('#sp-aviso').textContent = 'Ese enlace no es de una lista ni de un disco de Spotify.'; } };
   $('#sp-archivo').onchange = e => { const l = [...e.target.files].filter(Biblioteca.sirve); if (sp.para && l.length) agregar(l, { para: sp.para }); sp.para = null; e.target.value = ''; };
+  $('#ad-abrir').onclick = () => { mostrarMusica('ad'); if (!conDedo.matches) $('#ad-q').focus({ preventScroll: true }); }; $('#ad-volver').onclick = () => { mostrarMusica('mias'); $('#ad-abrir').focus({ preventScroll: true }); };
+  $('#ad-form').onsubmit = e => { e.preventDefault(); ad.q = $('#ad-q').value.trim(); buscarAd(); }; $('#ad-q').oninput = e => { if (!e.target.value.trim() && ad.q) { ad.q = ''; buscarAd(); } }; // al borrar lo escrito vuelve lo más escuchado
+  $('#ad-genero').append(...Audius.GENEROS.map(([v, n]) => new Option(n, v))); $('#ad-genero').value = ad.genero; if ($('#ad-genero').value !== ad.genero) ad.genero = $('#ad-genero').value = ''; $('#ad-genero').onchange = e => { ad.genero = e.target.value; recordar({ adGenero: ad.genero }); buscarAd(); };
+  $('#ad-calzan').onclick = () => { ad.calzan = !ad.calzan; buscarAd(); }; $('#ad-graban').onclick = () => { ad.graban = !ad.graban; buscarAd(); }; $('#ad-mas').onclick = () => buscarAd(true);
   setInterval(() => { if (!$('#musica').hidden) marcarCalce(); }, 1000);
   $('#calzan').onclick = e => { porCalce = !porCalce; e.currentTarget.setAttribute('aria-pressed', porCalce); pintarLista(); $('#musica').scrollTop = Math.min($('#musica').scrollTop, $('#calzan').offsetTop - 12); };
 
@@ -902,9 +957,14 @@
     q.save(); pon(1, 0, 0); q.beginPath(); q.rect(0, V.mesa + 3, an, al); q.clip(); pon(z, x0 - ox * z, V.placa - oy * z); enOtro(q, { esc: 0.44 }, pintarPunteros); q.restore(); Mesas.escala = esc;
   }
 
-  let toma = null, bajar = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { bajar = d; }).catch(() => {});
+  let toma = null, bajar = null, enToma = null, botando = false; // enToma: las canciones de Audius que sonaron mientras se grababa
+  /* Una grabación es una copia. De Audius solo entran las canciones que su artista deja copiar: con otra puesta no se empieza, y si una llega a sonar, la grabación se bota */
+  const vetoToma = () => [...IDS.map(i => est[i].pista), ...(Auto.on ? Auto.E.cola || [] : [])].find(noGraba);
+  async function botarToma(t) { if (botando) return; botando = true; const b = $('#bgrabar'); b.setAttribute('aria-pressed', false); b.setAttribute('aria-label', 'Grabar'); $('#bgrabar span').textContent = 'Grabar'; enToma = null; try { await Motor.detener(); } catch (_) {} botando = false; decir('La grabación se detuvo y no se guardó: “' + t.nombre + '” no permite copias.', 10); }
+  setInterval(() => { if (!Motor.grabando()) return; for (const i of IDS) { const t = est[i].pista; if (!t || !t.audius || !est[i].girando) continue; if (noGraba(t)) { botarToma(t); return; } if (enToma && suena(i)) enToma.add(t.audius); } }, 300); if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { bajar = d; }).catch(() => {});
   $('#bgrabar').onclick = async () => {
-    const b = $('#bgrabar'); if (Motor.grabando()) { b.setAttribute('aria-pressed', false); b.setAttribute('aria-label', 'Grabar'); $('#bgrabar span').textContent = 'Grabar'; toma = await Motor.detener(); if (!toma) return; toma.vertical = vertical; $('#fin').classList.toggle('alto', vertical); const v = $('#vfin'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(toma.video || toma.audio); $('#gvideo').hidden = !toma.video; $('#gaudio').hidden = !toma.audio; $('#finaviso').textContent = 'Dura ' + reloj(toma.seg) + '. Guárdala antes de cerrar: no queda ninguna copia.'; $('#gmusica').hidden = !toma.audio; $('#gmusica').disabled = false; $('#fin').hidden = false; $('#gvideo').focus(); return; }
+    const b = $('#bgrabar'); if (Motor.grabando()) { b.setAttribute('aria-pressed', false); b.setAttribute('aria-label', 'Grabar'); $('#bgrabar span').textContent = 'Grabar'; toma = await Motor.detener(); if (!toma) return; toma.vertical = vertical; $('#fin').classList.toggle('alto', vertical); const v = $('#vfin'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(toma.video || toma.audio); $('#gvideo').hidden = !toma.video; $('#gaudio').hidden = !toma.audio; $('#finaviso').textContent = 'Dura ' + reloj(toma.seg) + '. Guárdala antes de cerrar: no queda ninguna copia.'; $('#gmusica').hidden = !toma.audio; $('#gmusica').disabled = false; creditos(enToma ? [...enToma] : []); enToma = null; $('#fin').hidden = false; $('#gvideo').focus(); return; }
+    const veto = vetoToma(); if (veto) { decir('No se puede grabar con “' + veto.nombre + '” puesta: su artista no permite copias. Cámbiala por una que diga «se puede grabar».', 9); return; }
     if (forma === 'grande' && lienzo.captureStream && window.MediaRecorder) elegirVideo(); else grabarEn(false);
   };
   /* con la mesa completa se elige antes: acostado o parado. En el teléfono el video sale tal como se ve */
@@ -914,8 +974,8 @@
     $(memo.video === 'horizontal' ? '#g-horizontal' : '#g-vertical').focus({ preventScroll: true });
   }
   async function grabarEn(v) {
-    const b = $('#bgrabar'); cerrarElige(true); await Motor.iniciar(); despertar(); $('#inicio').hidden = true; vertical = v; tComp = 0; capaV = null; if (v) { copia.width = medio || calidad < 1 ? 720 : 1080; copia.height = copia.width * 16 / 9; } else { copia.width = lienzo.width; copia.height = lienzo.height; }
-    copiar(); if (!Motor.grabar(copia)) { decir('Este navegador no permite grabar.', 5); return; } b.setAttribute('aria-pressed', true); b.setAttribute('aria-label', 'Detener la grabación');
+    const b = $('#bgrabar'); cerrarElige(true); if (vetoToma()) return; await Motor.iniciar(); despertar(); $('#inicio').hidden = true; vertical = v; tComp = 0; capaV = null; if (v) { copia.width = medio || calidad < 1 ? 720 : 1080; copia.height = copia.width * 16 / 9; } else { copia.width = lienzo.width; copia.height = lienzo.height; }
+    copiar(); if (!Motor.grabar(copia)) { decir('Este navegador no permite grabar.', 5); return; } enToma = new Set(); b.setAttribute('aria-pressed', true); b.setAttribute('aria-label', 'Detener la grabación');
     if (v) decir(Manos.estado === 'lista' && vista !== 'nada' ? 'Grabando en vertical. En el video sales tú arriba y la mesa abajo.' : 'Grabando en vertical. Arriba van los discos; si prendes la cámara, sales tú.', 6);
   }
   $('#g-vertical').onclick = () => { recordar({ video: 'vertical' }); grabarEn(true); }; $('#g-horizontal').onclick = () => { recordar({ video: 'horizontal' }); grabarEn(false); };
@@ -930,6 +990,12 @@
     catch (e) { a.textContent = e && e.code === 'declined' ? 'No se guardó. Puedes intentarlo de nuevo.' : 'No se pudo guardar aquí. Prueba abriendo la página en Chrome.'; }
   }
   $('#gvideo').onclick = () => guardar(toma.video, 'video'); $('#gaudio').onclick = () => guardar(toma.audio, 'audio');
+  /* si en la grabación sonó música de Audius, se dice de quién es y se deja el texto listo para copiar */
+  function creditos(l) {
+    $('#fincred').hidden = !l.length; if (!l.length) return; const q = $('#gcred'), txt = 'Música: ' + l.map(c => '“' + c.nombre + '” de ' + c.artista).join(' · ') + ' (vía Audius). Mezclado con HandStudio.';
+    $('#fincred-l').replaceChildren(...l.map(c => { const li = document.createElement('li'); li.textContent = '“' + c.nombre + '”, de ' + c.artista + ': ' + Audius.licencia(c).larga + '.'; return li; }));
+    q.textContent = 'Copiar créditos'; q.onclick = async () => { try { await navigator.clipboard.writeText(txt); q.textContent = 'Créditos copiados'; } catch (_) { q.textContent = 'No se pudo copiar'; } };
+  }
 
   /* ---------- las dos modalidades: mezclar canciones o hacer la tuya ----------
      El Estudio se carga recién cuando lo abres, y mientras estás en una la otra no suena ni gasta */
@@ -953,7 +1019,7 @@
     raiz: $('#estudio'), nombre: $('#est-nombre'), atras: $('#est-atras'), delante: $('#est-delante'), mias: $('#est-mias'), exportar: $('#est-exportar'), sonidos: misSonidos, abrirSonido, guardarSonido, entrar, despertar, recordar, ultimo: () => memo.estudio || '', baja: () => !!memo.estBaja, conGuia: () => !!memo.estGuia, memo: k => memo[k], sinMicro: () => sinMicro, recuperado: () => recuperando,
     async bajar(datos, f) { if (bajar) await bajar.save({ filename: f, data: datos }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(datos); l.download = f; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 60000); } return f; },
     /* los pedazos de canciones que ya tienes en los pads, y la ventana para cortar otro */
-    cortes: () => X.cortes.filter(c => c && !c.sonido && !c.libre), cortar(t, para) { Motor.iniciar(); despertar(); Cortador.abrir(-1, t || enOrden()[0], null, true, para); }, get cortando() { return Cortador.abierto; },
+    cortes: () => X.cortes.filter(c => c && !c.sonido && !c.libre && !/^audius:/.test(c.clave || '')), cortar(t, para) { Motor.iniciar(); despertar(); Cortador.abrir(-1, t || enOrden()[0], null, true, para); }, get cortando() { return Cortador.abierto; },
     /* la canción queda en tu música con su tempo exacto. Si ya habías pasado una versión anterior, esta la reemplaza */
     async aMesa(f, seg, p) { const v = temas.find(t => t.proyecto === p.id), t = (await entrar([f], { mudo: true, como: 'cancion', seg, exacto: p.bpm, nombre: p.nombre, proyecto: p.id, nota: p.raiz % 12 + (/mayor/.test(p.escala) ? 0 : 12) }))[0]; if (t && v && v !== t) { if (IDS.some(i => est[i].pista === v)) { v.proyecto = ''; v.nombre += ' (anterior)'; guardarTema(v); pintarLista(); } else quitarTema(v); } return t; },
     async aPad(f, ritmo, p, q) { const id = p.id + q.id, v = sonidos.find(s => s.proyecto === id), k0 = v ? padDe(v) : -1, s = (await entrar([f], { mudo: true, como: 'sonido', seg: ritmo.b, ritmo, proyecto: id, color: COLORES[q.color % 7] }))[0]; if (!s) throw new Error('no entró'); const k = await sonidoAPad(s, k0 >= 0 ? k0 : undefined, true); if (v && v !== s) quitarSonido(v); return k; },
@@ -968,5 +1034,5 @@
   const COMIENZO = ['terraza', 'doble'].map(id => { const t = temas.find(t => t.id === id); t.comienzo = true; return t; });
   Motor.iniciar().then(() => Promise.all([Motor.cargar('A', COMIENZO[0]), Motor.cargar('B', COMIENZO[1])])).then(() => setTimeout(() => Motor.cargarPads().catch(() => {}), 900)).catch(e => decir('No pude preparar el sonido: ' + (e && e.message || e), 0));
   if (memo.modo === 'estudio') irA('estudio');
-  window.__mesa = { X, irA, empezarAuto, colaAuto, guardarAuto, puente, S, sp, punt, get dibujo() { return { ritmo, calidad, medio, porSegundo: ritmoVisto }; }, temas, sonidos, miradas, entrar, mirar, revisarCarpetas, mostrarMusica, POSES, elegirMesa, get mesa() { return mesa; }, get W() { return W; }, get H() { return H; }, get ox() { return ox; }, get oy() { return oy; }, get esc() { return esc; }, get guia() { return guia; }, get alza() { return alzaV; }, vertical() { copia.width = 1080; copia.height = 1920; capaV = null; componer(); return copia.toDataURL('image/png'); }, armar: () => componer() };
+  window.__mesa = { ad, buscarAd, traerAd, ponerCorte, X, irA, empezarAuto, colaAuto, guardarAuto, puente, S, sp, punt, get dibujo() { return { ritmo, calidad, medio, porSegundo: ritmoVisto }; }, temas, sonidos, miradas, entrar, mirar, revisarCarpetas, mostrarMusica, POSES, elegirMesa, get mesa() { return mesa; }, get W() { return W; }, get H() { return H; }, get ox() { return ox; }, get oy() { return oy; }, get esc() { return esc; }, get guia() { return guia; }, get alza() { return alzaV; }, vertical() { copia.width = 1080; copia.height = 1920; capaV = null; componer(); return copia.toDataURL('image/png'); }, armar: () => componer() };
 }

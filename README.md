@@ -55,6 +55,7 @@ Eliges varias canciones y la mesa las une a tiempo. Mueve los mismos controles q
 - Arrastra canciones, sonidos, un ZIP o una carpeta entera. Quedan guardados en tu navegador.
 - A cada canción le mide el tempo, el tono y el volumen, y te muestra cuáles combinan.
 - Los pads pueden tocar pedazos de tus canciones y tus propios sonidos.
+- **¿No tienes archivos?** Busca en [Audius](https://audius.co), un catálogo abierto donde los artistas suben su música, y carga una canción a un plato. Suena mientras la página esté abierta y no queda guardada. Cada canción muestra a su artista y su licencia, y en una grabación solo entran las que su artista deja copiar.
 - Trae **12 temas originales** para empezar. Son música calculada con código: no hay ninguna grabación.
 
 ### El Estudio
@@ -113,6 +114,7 @@ Es JavaScript puro, sin frameworks y sin paso de compilación: lo que ves en el 
 | `js/manos.js`, `js/ojo.js` | La cámara: encuentra las manos y entiende los gestos |
 | `js/analisis.js`, `js/tonos.js` | Mide el ritmo y el tono de cualquier canción |
 | `js/auto.js` | La mezcla automática |
+| `js/audius.js` | Busca canciones en Audius y trae su sonido |
 | `js/estudio*.js`, `js/afinar.js` | El Estudio y el autotune |
 | `js/temas.js` | Los 12 temas incluidos |
 | `lib/` | MediaPipe, TensorFlow Lite y lamejs, sin cambios |
@@ -145,10 +147,11 @@ Lo que ya se sabe que está flojo:
 - La cámara y el micrófono se procesan en tu equipo. La página no envía imagen, sonido ni canciones a ningún servidor.
 - Tus canciones, sonidos y ajustes quedan guardados solo en tu navegador.
 - La página no carga nada de otros sitios: los programas, las tipografías y los modelos van dentro de esta carpeta.
+- La única salida a internet es la búsqueda en Audius, y solo si la usas: lo que escribes en ese buscador y las canciones que eliges se le piden a Audius.
 
-## Qué no funciona fuera de Claude
+## Qué cambia dentro y fuera de Claude
 
-La página nació dentro de Claude. La parte de **Mi Spotify**, que trae tus listas, usa la conexión de Claude con Spotify y fuera de ahí no aparece. Todo lo demás funciona igual.
+La página nació dentro de Claude. La parte de **Mi Spotify**, que trae tus listas, usa la conexión de Claude con Spotify y fuera de ahí no aparece. La búsqueda en **Audius** es al revés: funciona aquí y en tu computador, pero no dentro de Claude, donde una página no puede pedirle nada a otros sitios. Todo lo demás funciona igual.
 
 ## Piezas de otras personas
 
