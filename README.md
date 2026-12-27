@@ -6,7 +6,7 @@
 Una mesa de DJ que se toca con las manos frente a la cámara, y un Estudio para hacer canciones.<br>
 Gratis, de código abierto y en el navegador.</p>
 
-<p align="center"><a href="https://peepklas.github.io/handstudio/"><b>Abrir HandStudio</b></a> · <a href="docs/video/handstudio-anuncio-horizontal.mp4">Ver el video</a></p>
+<p align="center"><a href="https://peepklas.github.io/handstudio/"><b>Abrir HandStudio</b></a> · <a href="https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-horizontal.mp4">Ver el video</a></p>
 
 <p align="center"><a href="https://peepklas.github.io/handstudio/"><img src="docs/anuncio.gif" width="640" alt="HandStudio funcionando: la mesa, las manos en el aire, la mezcla automática y el Estudio"></a></p>
 
@@ -38,8 +38,8 @@ Después abre `http://localhost:8123` en Chrome o Edge. La cámara y el micrófo
 
 ## Video
 
-- [Anuncio horizontal](docs/video/handstudio-anuncio-horizontal.mp4)
-- [Anuncio vertical](docs/video/handstudio-anuncio-vertical.mp4)
+- [Anuncio horizontal](https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-horizontal.mp4)
+- [Anuncio vertical](https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-vertical.mp4)
 
 ## Ideas y fallas
 
