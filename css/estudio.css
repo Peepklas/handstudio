@@ -1,0 +1,156 @@
+/* El Estudio. Arriba, papel claro: ahí se hace cada patrón. Abajo, negro: ahí se ordenan en la canción. El color es siempre el del patrón. */
+#estudio[hidden]{display:none!important}
+.est{position:absolute;inset:0;z-index:7;background:var(--hueso);color:var(--tinta);display:grid;grid-template-columns:minmax(0,1fr) 304px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"barra barra" "editor son" "cancion son";--cab:192px;user-select:none;-webkit-user-select:none;line-height:1.3}
+.est input,.est select{user-select:text;-webkit-user-select:text}
+.est button{touch-action:manipulation}
+.est canvas{display:block;width:100%}
+.est :focus-visible{outline:3px solid var(--tinta);outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.est canvas:focus-visible{outline-offset:-3px;box-shadow:none}
+.est.e-sobre::after{content:"Suéltalo y queda en tu canción";position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(247,246,242,.9);border:6px solid var(--tinta);font-size:30px;font-weight:800;font-stretch:108%;pointer-events:none}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* transporte */
+.e-barra{grid-area:barra;display:flex;align-items:flex-end;gap:8px 15px;padding:8px 16px 10px;border-bottom:3px solid var(--tinta);flex-wrap:wrap}
+.e-c{display:grid;gap:3px}.e-c>span,.e-c>label{font-size:13px;font-weight:650;line-height:1.2;color:var(--gris)}
+.e-play{width:58px;height:58px;border:0;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;flex:none;padding:0}
+.e-play:hover{background:#333338}.e-play.va{background:#ff5b3a;color:var(--tinta)}.e-play svg{width:30px;height:30px;fill:currentColor}
+.e-pos{font:600 30px/1 "Chivo Mono",monospace;letter-spacing:-.04em;min-width:78px;padding-bottom:8px;font-variant-numeric:tabular-nums}
+.est .dos{margin:0;padding:3px}.est .dos button{min-height:38px;padding:0 13px;white-space:nowrap}.est .dos.tres{grid-template-columns:auto auto auto}
+.e-num{display:flex;align-items:center;gap:3px;background:#e4e2dc;border-radius:12px;padding:3px}
+.e-num button{border:0;background:none;width:38px;height:38px;border-radius:9px;font-size:22px;line-height:1;font-weight:600;padding:0}.e-num button:hover{background:#d4d2cb}
+.e-num input{width:56px;height:38px;border:0;border-radius:9px;background:#fff;text-align:center;font:600 18px "Chivo Mono",monospace;padding:0;appearance:textfield;-moz-appearance:textfield}.e-num input::-webkit-inner-spin-button{display:none}
+.est select{height:44px;border:2px solid var(--tinta);border-radius:10px;background:#fff;padding:0 4px 0 9px;font-weight:600;max-width:100%}
+.e-tono{display:flex;gap:4px}.e-tono select:first-child{width:76px}.e-tono select:last-child{width:112px}#e-aco{width:184px}
+.est input[type=range]{accent-color:var(--tinta);height:32px;margin:0;width:100%;cursor:pointer}
+#e-swing{width:90px;height:44px}
+.e-luz{border:2px solid var(--tinta);background:none;border-radius:10px;height:44px;min-width:44px;padding:0 11px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+#e-abre,.e-st{display:none}.e-luz:hover{background:#e4e2dc}.e-luz[aria-pressed=true]{background:var(--tinta);color:#fff}.e-luz svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#e-metro{margin-left:auto}#e-rec[aria-pressed=true]{background:#ff3b2f;border-color:#ff3b2f;color:#fff}#e-rec{margin-left:-10px}
+
+/* editor */
+.e-editor{grid-area:editor;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative}
+.e-cab{display:flex;align-items:center;gap:6px 12px;padding:10px 16px 8px;flex-wrap:wrap}
+.est .e-cab .dos button{min-height:36px}
+.e-color{width:24px;height:38px;border:0;border-radius:7px;background:var(--c);flex:none;padding:0}.e-color:hover{box-shadow:0 0 0 2px var(--hueso),0 0 0 4px var(--tinta)}
+.e-nom{border:0;border-bottom:2px solid transparent;background:none;font-weight:800;font-stretch:108%;font-size:21px;height:38px;padding:0 2px;width:124px;border-radius:0;margin-left:-4px}.e-nom:hover{border-color:#c9c7bf}.est .e-nom:focus{border-color:var(--tinta);outline:none;box-shadow:none}
+.e-gr{display:flex;align-items:center;gap:8px}.e-gr>span{font-size:14px;font-weight:650;color:var(--gris)}.e-gr output{font-weight:650;white-space:nowrap}
+.e-gr .dos{grid-auto-flow:column;grid-template-columns:none}.est .e-gr .dos button{min-width:36px;padding:0 10px}
+.e-idea{border:0;background:var(--c);border-radius:10px;min-height:42px;padding:0 14px 0 10px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.e-idea:hover{box-shadow:0 0 0 2px var(--hueso),0 0 0 4px var(--tinta)}.e-idea svg{width:20px;height:20px;fill:currentColor}
+.e-txt{border:0;background:none;min-height:42px;padding:0 6px;font-weight:650;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}.e-txt:hover{text-decoration-thickness:3px}.e-txt[aria-pressed=true]{background:var(--tinta);color:#fff;border-radius:9px;text-decoration:none;padding:0 10px}
+.e-der{margin-left:auto}
+/* mientras eliges varias, la barra del patrón se cambia por lo que puedes hacer con ellas */
+.e-accion{display:none;align-items:center;gap:6px;flex:1 1 auto}.eligiendo .e-accion{display:flex}.eligiendo .e-cab>:not(#e-accion):not(#e-ventana){display:none!important}.e-accion output{font-weight:700;margin:0 8px 0 6px;white-space:nowrap}.e-accion .e-luz:disabled{opacity:.38;cursor:default;background:none}#e-slisto{background:var(--tinta);color:#fff}#e-slisto:hover{background:#3b3b40}
+@media (max-width:1435px){#e-sel{padding:0}#e-sel span{display:none}}@media (max-width:1340px) and (min-width:861px){.e-cab{gap:6px 9px}.e-nom{width:106px}#e-mas{padding:0;min-width:40px}}@media (max-width:1120px){.e-accion .e-luz:not(#e-slisto){padding:0}.e-accion .e-luz span{display:none}}
+.e-lona{position:relative;overflow:hidden auto;scrollbar-width:thin}
+.e-pasos{--alto:42px;display:grid;grid-template-columns:var(--cab) minmax(0,1fr);align-content:start;padding-right:16px}
+.e-filas{display:grid;align-content:start}.e-cuadros{position:relative}
+.e-fila .e-nf{white-space:normal;line-height:1.02;font-size:15px;display:flex;align-items:center}.e-fila{display:grid;grid-template-columns:36px minmax(0,1fr) 30px;align-items:center;gap:4px;padding:0 8px 0 16px;height:var(--alto)}
+.e-oir{width:34px;height:34px;border:0;border-radius:9px;background:var(--c);display:grid;place-items:center;padding:0}.e-oir svg{width:18px;height:18px;fill:currentColor}.e-oir:hover{box-shadow:0 0 0 2px var(--hueso),0 0 0 4px var(--tinta)}.e-oir:active{background:var(--tinta);color:#fff}
+.e-nf{border:0;background:none;text-align:left;padding:0 7px;height:34px;border-radius:8px;font-weight:600;line-height:1.1;font-stretch:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e-nf:hover{background:#e4e2dc}.e-nf[aria-pressed=true]{background:var(--tinta);color:#fff}
+.e-m{border:0;background:none;width:32px;height:32px;border-radius:8px;font-weight:750;font-size:14px;color:var(--gris);padding:0}.e-m:hover{background:#e4e2dc}.e-m[aria-pressed=true]{background:var(--tinta);color:#fff}
+.e-mas{grid-column:1/-1;padding:4px 16px 10px 10px}
+.e-aguja{position:absolute;top:0;left:0;width:3px;height:100%;background:var(--tinta);box-shadow:0 0 0 1px rgba(255,255,255,.75);pointer-events:none;will-change:transform;display:none}.e-aguja.si{display:block}
+.e-pie{padding:6px 16px 9px;color:var(--gris);font-size:15px;line-height:1.35;margin:0}
+.e-nada{padding:26px 16px;margin:0;font-weight:600}
+.e-piano{position:relative;height:100%;min-height:170px;padding:0 16px 0 16px}.e-piano canvas{height:100%;touch-action:none}.e-piano .e-aguja{left:16px}
+.e-pasos canvas,.e-cs canvas{touch-action:pan-y}.e-voces canvas{touch-action:pan-y}
+.e-oct{position:absolute;left:16px;top:0;display:flex;width:53px;height:24px}.e-oct button{border:0;background:none;flex:1;height:26px;font-size:13px;line-height:1;padding:0;color:var(--gris)}.e-oct button:hover{color:var(--tinta);background:#e4e2dc}
+
+/* tu voz: una fila por toma. En rojo, lo que se está grabando ahora */
+.e-voces{--alto:58px}.e-voces .e-filas{padding-top:28px}.e-voces .e-fila{grid-template-columns:36px minmax(0,1fr) 30px 30px}
+.e-graba{border:0;border-radius:10px;background:#ff5b3a;color:var(--tinta);min-height:44px;padding:0 17px 0 14px;font-weight:750;font-size:17px;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}.e-graba:hover{box-shadow:0 0 0 2px var(--hueso),0 0 0 4px var(--tinta)}.e-graba.va{background:var(--tinta);color:#fff}
+.e-punto{width:14px;height:14px;border-radius:50%;background:currentColor;flex:none}.e-punto.cuadro{border-radius:3px}
+.e-viva{grid-template-columns:36px minmax(0,1fr)!important}.e-viva b{font-weight:700;padding-left:7px}.e-nivel{grid-column:1/-1;grid-row:2;height:10px;border-radius:5px;background:#d4d2cb;overflow:hidden;align-self:start}.e-nivel i{display:block;height:100%;background:#ff5b3a;transform-origin:left;transform:scaleX(0)}.e-voces .e-viva{grid-template-rows:auto auto;align-content:center;gap:6px 0}.e-viva b{grid-column:1/-1;padding:0;line-height:1.1}
+.e-cuenta{position:absolute;left:50%;top:50%;translate:-50% -50%;height:min(170px,88%);aspect-ratio:1;border-radius:50%;background:#ff5b3a;display:grid;place-items:center;font-size:clamp(44px,13vh,104px);line-height:1;font-weight:850;font-stretch:115%;pointer-events:none;z-index:3}.e-cuenta[hidden]{display:none}
+.e-vnada{grid-column:1/-1;margin:0;padding:12px 16px 14px;font-weight:600;max-width:110ch}.e-vnada .e-txt,.e-vnada .b1{display:block;margin-top:4px}.e-vnada .e-txt{padding:0}.e-vnada .b1{margin-top:12px}
+@media (min-width:861px) and (min-height:481px){.est.envoz .e-aviso{grid-area:editor;bottom:6px}} /* el aviso no tapa la toma recién puesta en la canción */
+.est.graba [inert]:not(canvas):not(.e-cancion){opacity:.42}
+.est .e-tipos,.est .e-afina .dos{grid-template-columns:repeat(4,1fr);background:#d8d6cf}.est .e-tipos{margin:6px 0 9px}.est .e-tipos button,.est .e-afina .dos button{padding:0 1px;min-height:40px;font-size:15px}
+.e-afina{margin:0 0 10px}.e-afina>span{font-size:15px;font-weight:650;color:var(--gris);display:block;margin:0 0 5px}.e-afina p{margin:6px 0 0;font-size:15px;line-height:1.3;color:var(--gris)}
+#e-parte{width:190px}#e-voz1{display:inline-flex;align-items:center;gap:9px}#e-voz1 .e-punto{background:#ff5b3a}.est .dos button:disabled{opacity:.4;cursor:default}
+
+/* mezcla */
+.e-mezcla{display:flex;gap:8px;padding:4px 16px 14px;height:100%;min-height:210px;overflow-x:auto;align-items:stretch}
+.e-tira{width:82px;flex:none;display:grid;grid-template-rows:auto minmax(80px,1fr) auto auto;gap:6px;background:#e9e7e1;border-radius:12px;padding:8px;border-top:8px solid var(--c)}.e-tira.si{background:#d8d6cf}.e-tira:last-child{margin-left:8px}
+.e-tira .e-nf{height:40px;font-size:14px;text-align:center;padding:0 2px;white-space:normal;display:grid;align-items:center;width:100%}
+.e-fader{position:relative;display:grid;place-items:center}.est .e-fader input{writing-mode:vertical-lr;direction:rtl;width:32px;height:100%}
+.e-vu{position:absolute;left:4px;top:4px;bottom:4px;width:8px;border-radius:4px;background:#c9c7bf;overflow:hidden}.e-vu i{position:absolute;inset:0;background:var(--tinta);transform-origin:bottom;transform:scaleY(0)}
+.e-ms{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:32px}.e-ms .e-m{width:100%;background:#fff}.e-ms .e-m[aria-pressed=true]{background:var(--tinta)}
+.e-tira output{font:600 14px "Chivo Mono",monospace;text-align:center}
+
+/* el sonido elegido */
+.e-son{grid-area:son;background:#e9e7e1;border-left:3px solid var(--tinta);overflow:auto;scrollbar-width:thin;padding:12px 16px 16px}
+.e-son h2{margin:0;font-size:15px;font-weight:650;color:var(--gris)}
+.e-elige{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:3px;margin:6px 0 10px}.e-elige.una{grid-template-columns:1fr}
+.e-elige button{min-height:52px;border:0;background:var(--tinta);color:#fff;font-weight:750;font-size:18px;line-height:1.15;padding:4px 8px}.e-elige button:first-child{border-radius:12px 0 0 12px}.e-elige button:last-child{border-radius:0 12px 12px 0}.e-elige button:only-child{border-radius:12px;min-height:44px}.e-elige button:hover{background:#333338}
+.e-des{display:grid;grid-template-columns:72px minmax(0,1fr) 34px;align-items:center;gap:0 10px;font-weight:600}.e-des output{font:600 14px "Chivo Mono",monospace;text-align:right;white-space:nowrap}
+.e-des.ancha{grid-template-columns:72px minmax(0,1fr) 58px}
+.e-son h3{margin:12px 0 2px;font-size:15px;font-weight:650;color:var(--gris)}.e-bots{display:flex;gap:8px;margin-top:12px}.e-otros{margin:0 0 6px;font-size:15px}.e-otros button{border:0;background:none;padding:4px 0;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.e-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}.e-lista li.g{font-size:14px;font-weight:650;color:var(--gris);padding:10px 0 2px}.e-lista button{width:100%;border:0;background:none;text-align:left;min-height:38px;border-radius:9px;padding:0 10px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e-lista button:hover{background:#d8d6cf}.e-lista button[aria-pressed=true]{background:var(--tinta);color:#fff}.e-lista .trae{text-decoration:underline;text-underline-offset:3px}
+
+/* la canción: se desliza entera, con los nombres y la regla siempre a la vista */
+.e-cancion{grid-area:cancion;background:var(--tinta);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);max-height:min(44vh,330px)}
+.e-cc{display:flex;align-items:center;gap:8px 12px;padding:8px 16px 6px;flex-wrap:wrap}.e-cc h2{margin:0;font-size:21px;font-weight:800;font-stretch:108%}.e-cc output{font:600 15px "Chivo Mono",monospace;color:#c9c7bf;margin-right:auto}
+.e-cc button{border:0;background:#2a2a2e;color:#fff;border-radius:10px;min-height:40px;padding:0 14px;font-weight:650;white-space:nowrap}.e-cc button:hover{background:#3b3b40}
+#e-dobla{padding:0 8px;min-width:44px;display:grid;place-items:center}#e-dobla svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.est.baja .e-cl{display:none}
+.e-cl{display:grid;grid-template-columns:var(--cab) minmax(0,max-content);grid-template-rows:44px auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#5d5c5a transparent;align-content:start;padding-bottom:6px}
+.e-esq{position:sticky;left:0;top:0;z-index:4;background:var(--tinta)}.e-cr{position:sticky;top:0;z-index:3;background:var(--tinta)}.e-cr canvas{touch-action:pan-x;cursor:pointer}
+.e-ch{position:sticky;left:0;z-index:2;background:var(--tinta);display:grid;align-content:start}.e-cs{position:relative}
+.e-cf{--alto:36px;display:grid;grid-template-columns:minmax(0,1fr) 30px 30px;align-items:center;gap:2px;height:36px;padding:0 6px 0 16px}
+.e-cf .e-nf{height:31px;color:#fff;padding:0 8px 0 0;display:flex;align-items:center;gap:9px}.e-cf .e-nf::before{content:"";width:12px;height:22px;border-radius:4px;background:var(--c);flex:none}.e-cf .e-nf span{overflow:hidden;text-overflow:ellipsis}.e-cf .e-nf:hover{background:#2a2a2e}.e-cf .e-nf[aria-pressed=true]{background:var(--hueso);color:var(--tinta);padding-left:8px}
+.e-cf .e-m{color:#c9c7bf;width:30px;height:31px}.e-cf .e-m:hover{background:#3b3b40}.e-cf .e-m[aria-pressed=true]{background:#fff;color:var(--tinta)}
+.e-cancion .e-aguja{background:#fff;box-shadow:0 0 0 1px var(--tinta)}
+.est .e-cancion :focus-visible{outline-color:#fff;box-shadow:0 0 0 7px var(--tinta)}.est .e-cancion canvas:focus-visible{box-shadow:none}
+
+/* avisos, menús y ventanas */
+.e-aviso{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:12;background:var(--tinta);color:#fff;border:2px solid #fff;border-radius:12px;padding:10px 18px;font-weight:650;width:max-content;max-width:min(92%,580px);line-height:1.35;text-align:center}.e-aviso button{border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:4px 8px;margin-left:6px}
+.e-aviso .e-n{font:600 15px "Chivo Mono",monospace;margin-right:10px;color:#c9c7bf}.est .e-aviso :focus-visible{outline-color:#fff;box-shadow:none}
+.e-menu{position:fixed;z-index:40;background:var(--hueso);color:var(--tinta);border:3px solid var(--tinta);border-radius:14px;padding:6px;display:grid;min-width:196px;max-height:calc(100dvh - 16px);overflow:auto}.e-menu p{margin:0;padding:6px 12px 3px;font-size:14px;font-weight:650;color:var(--gris)}.e-menu button{border:0;background:none;text-align:left;min-height:38px;border-radius:9px;padding:0 12px;font-weight:600}.e-menu button:hover{background:#e4e2dc}.est .e-menu button:focus-visible{outline-offset:-3px;box-shadow:none}.e-menu [aria-checked=true]{background:var(--tinta);color:#fff}.e-menu [aria-checked=true]:hover{background:#333338}.e-menu hr{border:0;border-top:2px solid #d4d2cb;margin:5px 8px;width:auto}
+.cortar.e-dlg{padding-bottom:22px}.cortar.e-dlg .bots{position:static;margin:16px 0 0;padding:0}.cortar.e-dlg .liso{margin:10px 0 0;min-height:44px}.e-dlg .cab{margin:0}.e-intro{margin:6px 0 0;max-width:56ch}
+.e-tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.e-tarjetas button{border:0;background:var(--c);border-radius:14px;min-height:88px;padding:12px 14px;text-align:left;display:grid;align-content:space-between;font-weight:800;font-stretch:108%;font-size:20px;line-height:1.1}.e-tarjetas small{font-size:15px;font-weight:600;font-stretch:100%}.e-tarjetas button:hover{box-shadow:0 0 0 3px var(--hueso),0 0 0 6px var(--tinta)}.e-tarjetas .blanco{background:none;border:3px solid var(--tinta)}
+.e-proy{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px;max-height:46vh;overflow:auto}.e-proy li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;background:#e9e7e1;border-radius:12px;padding:6px 8px 6px 14px}.e-proy b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.e-proy input{width:100%;height:38px;border:2px solid var(--tinta);border-radius:9px;background:#fff;padding:0 8px;font-weight:700;margin-bottom:3px}.e-proy small{color:var(--gris);font-size:15px}.e-proy .chico:disabled{opacity:.4}
+.e-exp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}.e-exp button{min-height:74px;text-align:left;border:2px solid var(--tinta);border-radius:14px;background:none;padding:10px 14px;font-weight:750;font-size:18px;line-height:1.25}.e-exp small{display:block;font-weight:500;font-size:15px;color:var(--gris)}.e-exp button:hover:not(:disabled){background:#e4e2dc}.e-exp button:disabled{opacity:.5;cursor:default}
+.e-hace p{margin:16px 0 10px;font-weight:650}.e-avance{height:14px;border-radius:7px;background:#e0ded7;overflow:hidden;margin:0 0 14px}.e-avance i{display:block;height:100%;width:0;background:var(--tinta)}
+.e-vistas{display:none}
+
+/* ventanas de ancho medio */
+@media (max-width:1420px){#e-rec span{display:none}#e-rec{margin-left:-6px}}
+@media (max-width:1330px){.e-barra{gap:8px 12px}#e-aco{width:164px}.e-pos{min-width:64px;font-size:27px}#e-swing{width:72px}.est .dos button{padding:0 10px}}
+@media (max-width:1240px){.est{grid-template-columns:minmax(0,1fr) 268px;--cab:176px}.e-cab{gap:6px 9px}.e-nom{width:106px}#e-mas{padding:0;min-width:40px}}@media (max-width:1279px) and (min-width:1241px){#e-idea{padding:0;min-width:42px;justify-content:center}#e-idea span{display:none}}
+@media (max-width:1120px) and (min-width:861px) and (min-height:481px){.est{grid-template-columns:minmax(0,1fr) 244px;--cab:164px}.e-barra{gap:8px 9px}.e-pos{display:none}.e-tono select:first-child{width:64px}.e-tono select:last-child{width:96px}#e-aco{width:126px}#e-swing{width:58px}#e-idea{padding:0;min-width:42px;justify-content:center}#e-idea span{display:none}.e-pie{font-size:14px}.e-cc button{padding:0 10px}.e-des{grid-template-columns:66px minmax(0,1fr) 30px}.e-des.ancha{grid-template-columns:66px minmax(0,1fr) 54px}}
+@media (max-width:1330px) and (min-width:861px) and (min-height:481px){.e-solo-voz>span{display:none}}
+@media (max-width:1240px) and (min-width:861px) and (min-height:481px){#e-parte{width:150px}.est .e-tipos{grid-template-columns:1fr 1fr}}
+@media (max-width:1120px) and (min-width:861px) and (min-height:481px){.e-voces .e-fila{grid-template-columns:31px minmax(0,1fr) 26px 24px;gap:3px;padding:0 6px 0 16px}.e-voces .e-nf{padding:0 3px;font-size:13.5px;white-space:nowrap}.e-voces .e-m{width:26px}#e-nuevo span{display:none}.e-cc{gap:8px}}
+@media (max-width:1060px) and (min-width:861px) and (min-height:481px){.envoz .e-nom{display:none}.est .e-cab .dos button{padding:0 8px}#e-aco{width:100px}}
+@media (max-width:960px) and (min-width:861px) and (min-height:481px){.e-nt{display:none}.e-st{display:inline}#e-dura span{display:none}.e-tono select:first-child{width:58px}.e-tono select:last-child{width:86px}.est .e-barra .dos button{padding:0 8px}.e-num input{width:46px}.e-num button{width:32px}#e-swing{width:50px}}
+/* pantallas bajas: un notebook dentro de la ventana de Claude */
+@media (max-height:760px) and (min-width:861px) and (min-height:481px){.e-barra{padding:6px 16px 8px}.e-play{width:52px;height:52px}.e-c>span,.e-c>label{font-size:12px}.e-cab{padding:7px 16px 5px}.e-cc{padding:5px 16px 4px}.e-cc button{min-height:34px}.e-cf{height:31px}.e-cf .e-nf,.e-cf .e-m{height:27px}.e-pasos{--alto:37px}.e-voces{--alto:50px}.e-oir{width:31px;height:31px}.e-nf{height:31px}.e-pie{padding:4px 16px 6px;font-size:14px}.e-cancion{max-height:40vh}.e-son{padding:9px 16px 10px}.est .e-son input[type=range]{height:28px}.e-son h3{margin:8px 0 0}}
+@media (max-height:640px) and (min-width:861px) and (min-height:481px){.e-pie{display:none}}
+/* teléfono y ventanas angostas: una cosa a la vez */
+@media (max-width:860px),(max-height:480px){
+.est{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"barra" "vista" "vistas";--cab:138px}
+.e-editor,.e-cancion,.e-son{grid-area:vista;display:none;max-height:none;border-left:0}.est[data-v=patron] .e-editor,.est[data-v=mezcla] .e-editor{display:grid}.est[data-v=cancion] .e-cancion{display:grid}.est[data-v=sonido] .e-son{display:block}
+.e-vistas{grid-area:vistas;display:grid;grid-template-columns:repeat(4,1fr);background:var(--tinta);gap:4px;padding:4px}.e-vistas button{border:0;background:none;color:#dcdbd7;min-height:50px;font-weight:650;padding:0 4px;border-radius:10px}.e-vistas button[aria-pressed=true]{background:var(--hueso);color:var(--tinta)}
+.e-tabs,#e-dobla{display:none!important}.e-barra{gap:8px 10px;padding:8px 10px;align-items:center}.e-barra .e-c:not(.e-ex)>span{display:none}.e-pos{padding:0;min-width:58px}#e-play{order:-4}.e-pos{order:-3}.e-c:not(.e-ex){order:-2}#e-abre{display:inline-flex;margin-left:auto;order:-1}#e-abre[aria-expanded=true]{background:var(--tinta);color:#fff}.e-barra:not(.abierta) .e-ex{display:none}.e-nt{display:none}.e-st{display:inline}
+.e-cab{padding:8px 10px 6px;gap:8px}.e-nom{flex:1 1 90px}#e-idea{order:1;padding:0;min-width:46px;justify-content:center}#e-idea span{display:none}#e-idea svg{width:24px;height:24px}#e-mas{order:2;min-width:46px}#e-sel{order:1;padding:0;min-width:46px}#e-sel span,.e-accion span{display:none}.e-accion{gap:5px}.e-accion .e-luz{padding:0 8px;min-width:43px;flex:0 1 auto}.e-accion output{flex:1;margin:0 1px;font-size:15px;overflow:hidden;text-overflow:ellipsis}.e-cab .e-gr{order:3}
+#e-ventana{position:absolute;right:10px;left:10px;bottom:6px;justify-content:space-between}#e-ventana .e-luz{min-width:64px}.e-editor:has(#e-ventana:not([hidden])) .e-pie{height:56px;overflow:hidden;visibility:hidden}.e-pie{padding:6px 10px 8px;font-size:14px}.e-piano{padding:0 8px}.e-piano .e-aguja{left:8px}.e-oct{left:8px}
+.e-pasos{--alto:78px;grid-template-columns:minmax(0,1fr);padding:0 10px;position:relative}.e-filas{position:absolute;inset:0 10px auto;z-index:1;pointer-events:none}.e-fila{padding:0;align-items:start;grid-template-columns:44px minmax(0,1fr) 40px}.e-fila>*{pointer-events:auto}.e-oir{width:42px;height:30px}.e-fila .e-nf{height:30px;justify-self:start;max-width:100%}.e-fila .e-m{width:40px;height:30px}
+.e-voces{--alto:94px}.e-voces .e-fila{grid-template-columns:44px minmax(0,1fr) 40px 40px}.e-graba{order:1}.e-cab .e-graba{flex:1 1 120px;justify-content:center}#e-parte{width:158px}.e-solo-voz>span{display:none}.e-voces .e-viva{align-content:start;grid-template-columns:auto minmax(0,1fr)!important;gap:0 12px;align-items:center;height:30px}.e-viva b{grid-row:1;grid-column:1}.e-nivel{grid-row:1;grid-column:2;align-self:center}
+.e-cf{height:42px;padding-left:10px;grid-template-columns:minmax(0,1fr) 28px}.e-cf .e-m[aria-label^=Silenciar]{display:none}.e-cf .e-nf{height:36px}.e-cf .e-m{height:36px;width:28px}
+.e-tarjetas{grid-template-columns:1fr 1fr;gap:8px}.e-tarjetas button{min-height:72px;font-size:18px}.e-exp{grid-template-columns:1fr}.e-aviso{bottom:68px}.est[data-v=patron]:has(#e-ventana:not([hidden])) .e-aviso{bottom:126px}#e-metro{margin-left:0}#e-rec{margin-left:0}
+}
+/* el teléfono de lado: hay ancho pero casi nada de alto. Las vistas van en una columna, y cada sonido en una sola línea */
+@media (max-height:480px){
+.est{grid-template-columns:80px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"vistas barra" "vistas vista";--cab:158px}
+.e-vistas{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,1fr);gap:3px}.e-vistas button{min-height:0;font-size:14px}
+.e-barra{padding:4px 10px;gap:6px 10px}.e-play{width:42px;height:42px}.e-pos{display:block;font-size:22px;min-width:52px}.est .e-barra .dos button{min-height:34px}.e-luz{height:40px}
+.e-cab{padding:3px 10px;flex-wrap:nowrap}.e-cab .dos{flex:none}.e-nom{flex:0 1 130px;font-size:19px;height:34px}.e-color{height:30px}.e-cab .e-gr{order:1}#e-idea{min-height:36px;order:2;margin-left:auto}#e-mas{height:36px;order:3}.est .e-cab .dos button{min-height:32px}.e-cab .e-graba{flex:0 0 auto;min-height:38px;order:2;margin-left:auto}#e-parte{height:38px}
+#e-ventana{position:static;order:2;gap:6px}#e-ventana .e-luz{min-width:40px;height:36px}#e-ventana:not([hidden])~*{margin-left:0}.e-pie,.e-editor:has(#e-ventana:not([hidden])) .e-pie{display:none}
+.e-pasos{--alto:42px;grid-template-columns:var(--cab) minmax(0,1fr);padding:0 10px 0 0}.e-filas{position:static;pointer-events:auto}.e-fila{align-items:center;padding:0 6px 0 10px;grid-template-columns:36px minmax(0,1fr) 30px}.e-oir{width:34px;height:34px}.e-fila .e-nf{height:34px;justify-self:stretch}.e-fila .e-m{width:30px;height:32px}
+.e-voces{--alto:52px}.e-voces .e-filas{padding-top:28px}.e-voces .e-fila{grid-template-columns:34px minmax(0,1fr) 28px 28px;gap:2px}.e-piano{min-height:0}.e-aviso,.est[data-v=patron]:has(#e-ventana:not([hidden])) .e-aviso{bottom:8px}
+.e-cc{padding:5px 10px;gap:6px 8px;flex-wrap:nowrap}.e-cc h2{font-size:20px;margin-right:4px}.e-cc output{font-size:13px;white-space:nowrap;overflow:hidden}.e-cc button{min-height:36px;padding:0 10px;font-size:15px;white-space:nowrap}#e-nuevo span{display:none}
+.e-tarjetas{grid-template-columns:repeat(3,1fr)}.e-tarjetas button{min-height:58px}
+}
+@media (max-height:480px) and (max-width:760px){.e-cc output{display:none}.est{grid-template-columns:70px minmax(0,1fr);--cab:140px}.e-nom{flex:0 1 84px}#e-parte{width:120px}.e-cab{gap:5px}.est .e-cab .dos button{padding:0 7px;min-width:28px}.e-cab>.e-gr{flex-shrink:0}.e-cab:has(#e-ventana:not([hidden])) .e-nom{display:none}}
+@media (max-width:520px){.est .e-cab .dos button{padding:0 8px;min-width:31px}.e-pos{display:none}.e-play{width:50px;height:50px}#e-aco{width:168px}.e-tono select:last-child{width:104px}.est .dos button{padding:0 9px}.e-cc h2{width:auto}.e-cc output{font-size:14px}.e-cc{gap:8px 6px}.e-cc h2{margin-right:6px}.e-cc button{padding:0 9px;font-size:15px}#e-nuevo span{display:none}#e-voz1{gap:6px}#e-nom{width:118px}}

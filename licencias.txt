@@ -1,0 +1,8 @@
+Manos al aire usa estas piezas de otras personas:
+
+- MediaPipe Hands (redes de palma y de mano) y MediaPipe Tasks Vision 0.10.21, de Google. Licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+- TensorFlow Lite para la web (@tensorflow/tfjs-tflite 0.0.1-alpha.10), de Google. Licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
+- lamejs 1.2.7 (paquete @breezystack/lamejs), que convierte a MP3 y está basado en LAME (https://lame.sourceforge.io). Licencia LGPL 3.0: https://www.gnu.org/licenses/lgpl-3.0.html. Va aparte y sin cambios en lib/lamejs.iife.js, con su aviso en lib/lamejs-LICENSE.txt. Código fuente: https://github.com/zhuker/lamejs
+- Archivo y Chivo Mono, de Omnibus-Type. Licencia SIL Open Font 1.1: https://openfontlicense.org
+
+La música incluida y los sonidos del Estudio son originales y se generan con código (js/temas.js, js/estudio-musica.js y js/estudio-dsp.js).

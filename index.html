@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manos al aire</title>
+<meta name="claude:search" content="Mesa de DJ virtual que se maneja con las manos frente a la cámara, con el mouse o con el teclado, y un Estudio para hacer canciones desde cero. En la mesa se elige entre cuatro equipos (controlador, club, tornamesas de vinilo y pads), se cargan canciones y sonidos propios o temas incluidos, con las listas de Spotify como guía, y se mezclan con perillas, volúmenes, crossfader, scratch, loops y efectos. En el Estudio se arman patrones de batería, bajo, acordes y melodía con cuadros y un piano, se ordenan en una canción y se exportan en MP3 o a la mesa. Colores planos sobre negro y papel. También: DJ virtual, mezclador, simulador de tornamesas, launchpad, caja de ritmos, secuenciador, programa para hacer beats.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Idea: un afiche de dos colores. Cada tema trae su color y el crossfader mueve la frontera. Los equipos son neutros. */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Chivo Mono";src:url(fonts/chivo-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--tinta:#121214;--hueso:#f7f6f2;--gris:#5d5c5a;--a:#ffb21e;--b:#ff5b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tinta);color:var(--tinta);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--tinta)}
+[hidden]{display:none!important}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+header{background:var(--tinta);color:#fff;display:flex;align-items:center;gap:10px 18px;padding:8px 14px;flex-wrap:wrap}
+h1{font-size:19px;line-height:1.05;font-weight:850;font-stretch:112%;margin:0;white-space:nowrap}
+.mesas,.modos{display:flex;gap:4px;background:#2a2a2e;border-radius:10px;padding:3px;overflow-x:auto}
+.modos{flex:none}.modos button{border:0;background:none;color:#dcdbd7;border-radius:8px;min-height:38px;padding:0 16px;font-weight:750;font-stretch:106%;white-space:nowrap}.modos button:hover{background:#3b3b40;color:#fff}.modos button[aria-pressed=true]{background:var(--a);color:var(--tinta)}
+body.en-estudio .solo-dj,body:not(.en-estudio) .solo-est{display:none!important}
+#est-nombre{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#fff;font-weight:750;font-size:18px;min-height:40px;padding:0 4px;width:clamp(120px,22vw,300px);flex:0 1 auto}#est-nombre:hover{border-color:#5d5c5a}#est-nombre:focus{border-color:#fff;outline:none;box-shadow:none}
+.acc button:disabled{opacity:.4;cursor:default}.acc button:disabled:hover{background:#2a2a2e}
+.mesas button{border:0;background:none;color:#dcdbd7;border-radius:8px;min-height:38px;padding:0 14px;font-weight:600;white-space:nowrap}
+.mesas button[aria-pressed=true]{background:var(--hueso);color:var(--tinta)}
+.acc{display:flex;gap:6px;margin-left:auto;align-items:center}
+.acc button{border:0;background:#2a2a2e;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;white-space:nowrap}
+.acc button:hover,.mesas button:hover{background:#3b3b40;color:#fff}
+.mesas button[aria-pressed=true]:hover{background:var(--hueso);color:var(--tinta)}
+.acc button[aria-pressed=true]{background:var(--hueso);color:var(--tinta)}
+.acc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bgrabar[aria-pressed=true]{background:#ff3b2f;color:#fff;font-variant-numeric:tabular-nums}
+@media (max-width:1290px){body:not(.en-estudio) .acc span{display:none}body #bgrabar[aria-pressed=true] span{display:inline!important}}
+@media (max-width:1100px){body.en-estudio .acc span{display:none}}
+@media (max-width:1060px){header{gap:10px 12px}.mesas button{padding:0 10px}h1{font-size:17px}}
+@media (max-width:960px){.acc span{display:none}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:760px){header{padding:8px 10px;gap:8px}.mesas{order:3;width:100%}.mesas button{flex:1;padding:0 8px}h1{font-size:17px}.acc{gap:4px}.acc button{padding:0 11px}}
+@media (max-width:760px){body.en-estudio #est-nombre{display:none!important}.modos button{padding:0 13px}}
+@media (max-width:480px){#bgrabar[aria-pressed=true]~#bguia{display:none}.modos{gap:2px}.modos button{padding:0 9px;font-stretch:100%}header .acc{gap:3px}header .acc button{min-width:41px;padding:0 9px}}
+@media (max-width:480px){#bpantalla{display:none}.mesas button{font-size:14px;padding:0 3px}h1{font-size:15px}}
+@media (max-width:480px) and (max-height:780px){header{padding:6px 10px;gap:6px}.modos button,.mesas button{min-height:34px}header .acc button{min-height:40px}}
+@media (max-height:480px){header{padding:5px 12px;gap:8px;flex-wrap:nowrap}.modos button,.mesas button{min-height:34px}.acc button{min-height:40px}.mesas{order:0;width:auto}}
+/* la barra de la mezcla automática: qué sigue y cuánto falta. Va en el mismo renglón si cabe; si no, en uno propio */
+.auto{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 300px;order:5}
+.auto-t{position:relative;overflow:hidden;display:flex;align-items:center;gap:9px;flex:0 1 auto;min-height:44px;padding:0 13px;border-radius:10px;background:#2a2a2e;color:#fff;white-space:nowrap}
+.auto-d{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}.auto-n{overflow:hidden;text-overflow:ellipsis}.auto-n b{font-weight:750}.auto-c{flex:none;font-weight:650;font-variant-numeric:tabular-nums}.auto-c:empty{display:none}
+.auto-t i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--u,0)*100%);background:var(--c)}
+.auto button{border:0;border-radius:10px;min-height:44px}#auto-ya{flex:none;padding:0 14px;font-weight:700;background:var(--hueso);color:var(--tinta);white-space:nowrap}#auto-ya:hover{background:#fff}#auto-ya:disabled{opacity:.45;cursor:default}.auto .auto-t:hover{background:#3b3b40}
+#auto-para{flex:none;padding:0;min-width:44px;display:grid;place-items:center;background:#2a2a2e;color:#fff}#auto-para:hover{background:#3b3b40}#auto-para svg{width:22px;height:22px}
+@media (min-width:1240px){.auto{order:0}body.con-auto .acc{margin-left:0}body.con-auto:not(.en-estudio) .acc span{display:none}}
+@media (min-width:1240px) and (max-width:1500px){body.con-auto:not(.en-estudio) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:1239px){.auto{flex-basis:100%}}
+@media (max-width:760px){.auto-t{flex:1 1 auto}}
+@media (max-width:760px){.auto.uniendo #auto-ya{display:none}}
+@media (max-width:480px){#auto-ya{padding:0 12px}}
+@media (max-width:480px),(min-width:1240px) and (max-width:1365px){.auto-t{padding:0 11px;display:grid;grid-template-columns:14px auto minmax(0,1fr);gap:1px 5px;align-content:center;line-height:1.2;text-align:left}.auto-d{grid-area:1/1/3/2;align-self:center;margin-right:4px}.auto-t .auto-n{display:contents}#auto-que{grid-area:1/2;font-size:13px;margin-left:4px}.auto-c{grid-area:1/3;font-size:13px}.auto-c.hora::before{content:"en "}#auto-cual{grid-area:2/2/3/4;overflow:hidden;text-overflow:ellipsis;font-size:15px;margin-left:4px}#auto-cual:empty{display:none}} /* donde hay poco ancho, en dos renglones para que quepa el nombre */
+@media (max-width:380px){header .acc{gap:2px}header .acc button{min-width:37px;padding:0 7px}}
+@media (max-height:480px){.auto{flex:0 0 auto;order:0;gap:3px}.auto-n,#auto-ya{display:none}.auto .auto-t{min-height:40px;padding:0 9px;gap:6px}.auto #auto-para{min-height:40px;min-width:38px}body.con-auto #bpantalla,body.con-auto #bguia{display:none}}
+@media (max-height:480px) and (max-width:780px){#bpantalla{display:none}.mesas button,.modos button{padding:0 8px;font-size:14px}header .acc{gap:3px}header .acc button{min-width:38px;padding:0 8px}}
+</style>
+<header>
+  <h1>Manos al aire</h1>
+  <div class="modos" id="modos" role="group" aria-label="Modalidad"><button data-m="dj" aria-pressed="true" title="Mezclar canciones">DJ</button><button data-m="estudio" aria-pressed="false" title="Hacer tu propia canción">Estudio</button></div>
+  <div class="mesas solo-dj" id="mesas" role="group" aria-label="Tipo de mesa"></div>
+  <div class="auto solo-dj" id="auto" role="group" aria-label="Mezcla automática" hidden>
+    <button class="auto-t" id="auto-ver" title="Ver la lista"><span class="auto-d" aria-hidden="true"></span><span class="auto-n"><span id="auto-que"></span> <b id="auto-cual"></b></span><span class="auto-c" id="auto-cuanto"></span><i aria-hidden="true"></i></button>
+    <button id="auto-ya">Mezclar ahora</button>
+    <button id="auto-para" aria-label="Parar la mezcla automática" title="Parar la mezcla automática"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+  <input class="solo-est" id="est-nombre" maxlength="40" aria-label="Nombre de la canción" title="Cambiar el nombre" autocomplete="off" spellcheck="false">
+  <div class="acc">
+    <button class="solo-est" id="est-atras" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4.500 4 9l4.500 4.500"/><path d="M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg></button>
+    <button class="solo-est" id="est-delante" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 4.500 20 9l-4.500 4.500"/><path d="M20 9H10a5.500 5.500 0 0 0 0 11h3"/></svg></button>
+    <button class="solo-est" id="est-mias" aria-label="Mis canciones" title="Abrir otra o partir una nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Mis canciones</span></button>
+    <button class="solo-est" id="est-exportar" aria-label="Exportar" title="Guardar en MP3 o WAV, o llevarla a la mesa de DJ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></svg><span>Exportar</span></button>
+    <button class="solo-dj" id="bcam" aria-pressed="false" aria-label="Cámara" title="Prender o apagar la cámara"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 11 6-3.5v9l-6-3.5z"/></svg><span>Cámara</span></button>
+    <button class="solo-dj" id="bmusica" aria-expanded="false" aria-controls="musica" aria-label="Música" title="Elegir o agregar música"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/><path d="M17.5 8.2A6.6 6.6 0 0 0 15 6.1"/></svg><span>Música</span></button>
+    <button class="solo-dj" id="bgrabar" aria-pressed="false" aria-expanded="false" aria-controls="elige" aria-label="Grabar" title="Grabar la mezcla en video y audio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg><span>Grabar</span></button>
+    <button class="solo-dj" id="bguia" aria-label="Guía" title="Aprender a mezclar paso a paso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1.2-1.6 2.3"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9.5"/></svg><span>Guía</span></button>
+    <button class="solo-dj" id="bajustes" aria-expanded="false" aria-controls="ajustes" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+    <button id="bpantalla" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <claude-share></claude-share>
+  </div>
+</header>
+
+<style>
+.cuerpo{position:relative;display:grid;grid-template-rows:minmax(0,1fr);background:var(--tinta)}
+.escena{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;display:block}
+.toca{position:absolute;margin:0;padding:0;border:0;background:none;opacity:0;pointer-events:none;border-radius:12px;appearance:none;-webkit-appearance:none}
+.toca:focus-visible{opacity:1;outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--tinta);color:transparent}
+.toca::-webkit-slider-thumb{opacity:0}.toca::-webkit-slider-runnable-track{opacity:0}.toca::-moz-range-thumb,.toca::-moz-range-track{opacity:0}
+.cinta{position:absolute;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:min(92%,620px);background:var(--hueso);color:var(--tinta);padding:9px 22px 10px;font-weight:650;font-size:17px;line-height:1.3;text-align:center;box-shadow:4px 6px 0 rgba(12,8,14,.3);clip-path:polygon(0 0,100% 0,calc(100% - 7px) 14%,100% 28%,calc(100% - 7px) 42%,100% 56%,calc(100% - 7px) 70%,100% 85%,calc(100% - 7px) 100%,0 100%,7px 86%,0 72%,7px 58%,0 44%,7px 30%,0 15%)}
+.cinta button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:6px 8px;margin:-4px -4px -4px 6px}
+.cinta .p{font-family:"Chivo Mono",monospace;font-weight:500;margin-right:8px}
+</style>
+<main class="cuerpo">
+  <div class="escena" id="escena">
+    <canvas id="lienzo" role="img" aria-label="Mesa de DJ con dos platos y mezclador. Los controles se pueden recorrer con la tecla Tab."></canvas>
+    <div id="toques"></div>
+    <div class="cinta" id="cinta" role="status" aria-live="polite" hidden></div>
+
+<style>
+.inicio{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-items:safe center;padding:16px;overflow:auto}
+.hoja{width:min(560px,100%);background:var(--hueso);border-radius:18px;box-shadow:12px 16px 0 rgba(12,8,14,.38);overflow:hidden}
+.hoja canvas{display:block;width:100%;height:clamp(110px,22vh,200px);background:var(--a)}
+.hoja .t{padding:22px 26px 24px}
+.hoja h2{font-size:clamp(28px,4.6vw,40px);line-height:1.02;font-weight:850;font-stretch:108%;margin:0 0 10px;text-wrap:balance}
+.hoja p{margin:0 0 16px;max-width:52ch}
+.bots{display:flex;flex-wrap:wrap;gap:10px}
+.b1,.b2{min-height:50px;border-radius:12px;padding:0 20px;font-weight:700;border:2px solid var(--tinta);background:none}
+.b1{background:var(--tinta);color:#fff}
+.b1:hover{background:#333338}.b2:hover{background:#e4e2dc}
+.b1:disabled{opacity:.6;cursor:progress}
+.fino{font-size:14px;color:var(--gris);margin:14px 0 0!important;line-height:1.45}
+.fino.alerta{color:var(--tinta);font-size:16px;font-weight:600}
+@media (max-height:480px){.hoja canvas{display:none}.hoja h2{font-size:27px;margin-bottom:6px}.hoja .t{padding:18px 24px 20px}.hoja p{margin-bottom:12px}}
+.inicio :focus-visible,.panel :focus-visible,.fin :focus-visible{outline-color:var(--tinta);box-shadow:0 0 0 6px #fff}
+</style>
+    <section class="inicio" id="inicio" aria-labelledby="tini">
+      <div class="hoja">
+        <canvas id="demo" aria-hidden="true"></canvas>
+        <div class="t">
+          <h2 id="tini">Mezcla sin tener una mesa</h2>
+          <p class="con-mouse">Prende la cámara y levanta las manos: junta el pulgar con el índice para tomar una perilla, un volumen o un disco. Sepáralos para soltar.</p>
+          <p class="con-dedo">Dale play a dos canciones y pasa de una a la otra: perillas, volúmenes, loops, efectos y scratch, todo con los dedos.</p>
+          <div class="bots"><button class="b1" id="icam">Usar mis manos</button><button class="b2" id="imouse">Usar mouse o pantalla</button><button class="b2" id="iauto">Que mezcle sola</button></div>
+          <p class="fino" id="iaviso">La imagen de la cámara se procesa en tu equipo y no se envía a ninguna parte. Solo queda en un video si tú grabas.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<style>
+.panel{position:absolute;top:0;right:0;bottom:0;z-index:6;width:min(400px,100%);background:var(--hueso);overflow:auto;padding:18px 20px 28px;box-shadow:-10px 0 0 rgba(12,8,14,.34)}
+.panel h2{font-size:26px;line-height:1.05;font-weight:850;font-stretch:108%;margin:0}
+.panel h3{font-size:16px;margin:22px 0 8px}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.x{border:0;background:#e4e2dc;border-radius:10px;width:44px;height:44px;font-size:22px;line-height:1}
+.x:hover{background:#d4d2cb}
+.suelta{display:grid;place-items:center;text-align:center;border:2px dashed #8b8984;border-radius:14px;padding:16px;min-height:92px;cursor:pointer;font-weight:650}
+.suelta small{text-wrap:balance;margin-top:2px;font-weight:450;font-size:14px;color:var(--gris);display:block}
+.suelta:hover,.suelta.si{background:#fff;border-color:var(--tinta)}
+.lista{list-style:none;margin:16px 0 0;padding:0}
+.lista li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #d6d4cd}
+.lista .d{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#0b0b0c 0 6%,var(--c) 7% 40%,#17171a 41%)}
+.lista b{display:block;line-height:1.2;overflow-wrap:anywhere}.lista small{color:var(--gris);font-size:14px}
+.lista .r{display:flex;gap:6px}
+.lista button{width:44px;height:44px;border-radius:10px;border:2px solid var(--tinta);background:none;font-weight:850;font-stretch:115%}
+.lista button:hover{background:#e4e2dc}.lista button[aria-pressed=true]{background:var(--c);border-color:var(--tinta)}
+.lista a{display:block;width:fit-content;max-width:100%;color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.lista .d.no{background:none;border:2px dashed #8b8984}
+.lista .cz{color:var(--tinta);font-weight:700;white-space:nowrap}.lista li:not(.calza) .cz{display:none}.lista .calza .cz{display:table;margin:2px 0}.lista .justo .cz{margin:4px 0 3px;padding:0 8px 2px;border-radius:6px;background:var(--tinta);color:#fff}.lista.junta .cz{display:none!important}
+.chapa{margin:14px 0 0;min-height:44px;padding:0 16px;border:2px solid var(--tinta);border-radius:22px;background:none;font-weight:650}.chapa:hover{background:#e4e2dc}.chapa[aria-pressed=true]{background:var(--tinta);color:#fff}#calzan-nota{margin-top:10px!important}
+.rej .tono{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-weight:650}.rej .tono select{min-height:44px;border-radius:10px;border:2px solid var(--tinta);background:#fff;padding:0 10px;font-weight:450}
+.lista .chico{width:auto;font-weight:650;font-stretch:100%}
+.lista .quita{width:auto;height:32px;border:0;border-radius:6px;padding:0;font-weight:500;font-stretch:100%;font-size:14px;color:var(--gris);text-decoration:underline;text-underline-offset:3px}.lista .quita:hover{background:none;color:var(--tinta)}.lista .quita+.quita{margin-left:16px}
+.enl{display:flex;flex-wrap:wrap;column-gap:16px}.lista .enl .quita+.quita{margin-left:0}.lista .det{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center}.lista .det .enl.abierto{flex-basis:100%}
+.lista .nombre{width:100%;min-height:40px;border:2px solid var(--tinta);border-radius:8px;background:#fff;padding:0 8px;font-weight:650}
+.lista .toca-son{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--c);padding:0}.lista .toca-son:hover{background:var(--c);box-shadow:0 0 0 2px var(--hueso),0 0 0 4px var(--tinta)}.lista .toca-son svg{width:26px;height:26px}.lista .son{grid-template-columns:44px minmax(0,1fr) auto}
+.lista .grupo .quita{float:right;height:26px;color:var(--tinta);font-weight:650}
+.mirando{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;margin:12px 0 0;padding:10px 14px 4px;border-radius:12px;background:#e4e2dc}.mirando p{margin:0;line-height:1.4}.mirando .quita{border:0;background:none;padding:0;min-height:36px;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.vacio{margin:20px 0 0;line-height:1.45}.con-dedo{display:none!important}@media (hover:none) and (pointer:coarse){.con-dedo{display:block!important}.con-mouse{display:none!important}}
+.lista .grupo{display:block;border:0;padding:18px 0 8px;font-weight:750;font-size:16px}.lista .grupo:first-child{padding-top:4px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e4e2dc;border-radius:12px;padding:4px;margin:0 0 16px}
+.dos button{border:0;background:none;border-radius:9px;min-height:44px;padding:0 8px;font-weight:650}
+.cuatro{grid-template-columns:auto auto auto auto}.cuatro button{padding:0 6px;white-space:nowrap}@media (max-width:360px){.cuatro button{padding:0 3px;font-size:15px}}
+.au-modo{margin:16px 0 0}.au-modo>span{display:block;font-weight:650;margin:0 0 6px}.au-modo .dos{margin:0}
+.lista .n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);font-weight:800;font-variant-numeric:tabular-nums}.lista .va .n{outline:3px solid var(--tinta);outline-offset:2px}.lista .pasa{color:var(--tinta);font-weight:700}
+.lista .mover svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.lista .grupo .quita+.quita{margin:0 14px 0 0}
+.tres{grid-template-columns:repeat(3,1fr)}.dos button:hover{background:#d4d2cb}.dos button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.par{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:0 0 12px}
+.campo{display:grid;gap:4px;font-weight:650;align-content:start}
+.campo select,.campo input,.buscar{min-height:44px;border-radius:10px;border:2px solid var(--tinta);background:#fff;padding:0 10px;width:100%;font-weight:450}
+.buscar{margin:16px 0 0}
+.ancho{width:100%}.liso{border:0;background:none;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.estado{margin:14px 0 0;line-height:1.4}.estado:empty{display:none}
+.aj{display:grid;gap:4px;margin:0 0 16px}
+.aj label{font-weight:650}.aj small{color:var(--gris);font-size:14px;line-height:1.4}
+.pitidos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.aj>span{font-weight:650}.aj input[type=range]{width:100%;height:44px;accent-color:var(--tinta)}
+.aj select{min-height:44px;border-radius:10px;border:2px solid var(--tinta);background:#fff;padding:0 10px;width:100%}
+.si-no{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:650}.si-no input{width:22px;height:22px;accent-color:var(--tinta);flex:none}
+.rej{border-top:1px solid #d6d4cd;padding:12px 0}.rej .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rej .marcar{width:100%;min-height:56px;margin-top:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}.rej .fino{margin:8px 0 0}
+.rej input{width:92px;min-height:44px;border-radius:10px;border:2px solid var(--tinta);background:#fff;padding:0 10px;font-family:"Chivo Mono",monospace;-moz-appearance:textfield;appearance:textfield}.rej input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.chico{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--tinta);background:none;padding:0 12px;font-weight:650}.chico:hover{background:#e4e2dc}
+kbd{font:500 14px "Chivo Mono",monospace;background:#e4e2dc;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.teclas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;font-size:15px}.teclas dt,.teclas dd{margin:0}
+@media (max-aspect-ratio:1/1) and (min-height:560px){[data-forma=grande] .cuerpo{grid-template-rows:minmax(0,1.55fr) minmax(0,1fr)}[data-forma=grande] .panel{position:relative;width:100%;box-shadow:none;grid-row:2}[data-forma=grande] .escena{grid-row:1}[data-forma=grande] #musica[hidden]{display:block!important}[data-forma=grande] .cuerpo:has(#ajustes:not([hidden])) #musica{display:none!important}[data-forma=grande] #musica .x{display:none}[data-forma=grande] .cuerpo:has(#inicio:not([hidden])){grid-template-rows:minmax(0,1fr)}[data-forma=grande] .cuerpo:has(#inicio:not([hidden])) .panel{display:none!important}}
+/* en una pantalla ancha se pone al lado, para no tapar el plato B mientras eliges */
+@media (min-width:1180px) and (min-aspect-ratio:1/1){[data-forma=grande] .cuerpo:has(>.panel:not([hidden])){grid-template-columns:minmax(0,1fr) 400px}[data-forma=grande] .panel{position:relative;width:auto;box-shadow:none}}
+/* en el teléfono sube desde abajo y deja a la vista la onda y los títulos, para ver qué quedó en cada plato */
+[data-forma=alta] .panel{top:var(--hoja,0);width:100%;padding:14px 16px 28px;border-radius:18px 18px 0 0;box-shadow:0 -8px 0 rgba(12,8,14,.34)}[data-forma=alta] .panel .cab{margin-bottom:10px}
+[data-forma=baja] .panel{width:min(420px,64%)}
+[data-forma=alta] .cinta{font-size:15px;padding:6px 16px 7px;left:5px;right:5px;width:auto;max-width:none;min-height:46px;transform:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center}[data-forma=baja] .cinta{font-size:15px;padding:6px 18px 7px;max-width:70%}
+</style>
+  <aside class="panel" id="musica" aria-label="Música" hidden>
+    <div class="cab"><h2>Música</h2><button class="x" data-cierra="musica" aria-label="Cerrar música">×</button></div>
+    <div class="dos cuatro" role="group" aria-label="Qué música mostrar"><button id="v-mias" aria-pressed="true">Canciones</button><button id="v-auto" aria-pressed="false">Auto</button><button id="v-son" aria-pressed="false">Sonidos</button><button id="v-sp" aria-pressed="false">Mi Spotify</button></div>
+    <div id="p-auto" hidden>
+      <p style="margin:0 0 14px">Elige canciones y la mesa las une sola, a tiempo. Puedes tomar cualquier control cuando quieras.</p>
+      <button class="b1 ancho" id="au-partir">Empezar</button>
+      <div class="au-modo" role="group" aria-labelledby="au-l1"><span id="au-l1">Cada canción suena</span><div class="dos"><button id="au-toda">Completa</button><button id="au-rato">Un rato</button></div></div>
+      <ul class="lista" id="au-lista" aria-label="Canciones de la mezcla"></ul>
+      <input type="search" class="buscar" id="au-buscar" placeholder="Buscar para agregar" aria-label="Buscar canciones para agregar" autocomplete="off" hidden>
+      <ul class="lista" id="au-resto" aria-label="Canciones para agregar"></ul>
+      <p class="fino" id="au-mas" hidden></p>
+    </div>
+    <div id="p-entra">
+      <label class="suelta" id="suelta" tabindex="0">Mete aquí lo que descargaste<small class="con-mouse">Arrastra canciones, sonidos, un ZIP o la carpeta Descargas entera. O toca para elegir.</small><small class="con-dedo">Toca para elegir canciones, sonidos o un ZIP</small><input type="file" id="archivos" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.zip" multiple hidden></label>
+      <div class="mirando" id="mirando" hidden><p id="mirando-t"></p><button class="quita" id="mirando-no">Dejar de mirar</button></div>
+      <button class="liso con-mouse" data-carpeta>Elegir una carpeta entera</button>
+    </div>
+    <div id="p-mias">
+      <input type="search" class="buscar" id="buscar" placeholder="Buscar en tu música" aria-label="Buscar en tu música" autocomplete="off" hidden>
+      <button class="chapa" id="calzan" aria-pressed="false" hidden>Primero las que calzan</button>
+      <p class="fino" id="calzan-nota" hidden>Calza perfecto: va al mismo ritmo y su tono combina. En ritmo: los golpes coinciden, pero las melodías pueden chocar.</p>
+      <ul class="lista" id="lista"></ul>
+      <p class="fino" id="lista-mas" hidden></p>
+      <div id="rejillas"></div>
+      <p class="fino">Los temas incluidos son originales, creados con código para esta mesa.</p>
+    </div>
+    <div id="p-son" hidden>
+      <input type="search" class="buscar" id="buscar-son" placeholder="Buscar en tus sonidos" aria-label="Buscar en tus sonidos" autocomplete="off" hidden>
+      <p class="vacio" id="son-vacio">Todavía no hay sonidos. Mete una bocina, una risa, una voz o un loop de hasta 30 segundos y queda guardado para tocarlo con un pad.</p>
+      <ul class="lista" id="sonidos"></ul>
+      <p class="fino" id="sonidos-mas" hidden></p>
+    </div>
+    <p class="fino" id="peso"></p>
+    <div id="p-sp" hidden>
+      <div id="sp-antes">
+        <p style="margin:0 0 12px">Conecta tu Spotify y trae tus listas para elegir qué mezclar: cada canción viene con su tempo.</p>
+        <p style="margin:0 0 16px">Spotify no permite mezclar su audio en esta mesa. El sonido sale de tus archivos: la mesa reconoce cuáles tienes y los deja listos.</p>
+        <button class="b1 ancho" id="sp-traer">Conectar mi Spotify</button>
+      </div>
+      <div id="sp-lleno" hidden>
+        <div class="par"><label class="campo">Lista<select id="sp-lista"></select></label><label class="campo">Orden<select id="sp-orden"><option value="lista">De Spotify</option><option value="tempo">Por tempo</option><option value="mias">Con archivo</option><option value="calzan">Las que calzan</option></select></label></div>
+        <label class="campo" id="sp-otra" hidden style="margin:0 0 12px">Enlace de la lista<input type="text" inputmode="url" id="sp-enlace" placeholder="https://open.spotify.com/playlist/…" autocomplete="off"></label>
+        <button class="b2 ancho" data-carpeta id="sp-carpeta">Elegir mi carpeta de música</button>
+        <p class="fino" id="sp-nota" style="margin-top:8px!important">El navegador puede preguntar si quieres “subir” los archivos. No salen de tu equipo.</p>
+      </div>
+      <p class="estado" id="sp-aviso" role="status"></p>
+      <button class="b2" id="sp-reintentar" style="margin-top:10px" hidden>Intentar de nuevo</button>
+      <button class="b2 ancho" id="sp-auto" style="margin-top:12px" hidden>Mezclar esta lista en automático</button>
+      <ul class="lista" id="sp-canciones" hidden></ul>
+      <button class="b2 ancho" id="sp-mas" style="margin-top:12px" hidden></button>
+      <p class="fino" id="sp-fuente" hidden>Listas, nombres y tempo: Spotify. Toca un título para abrirlo allá.</p>
+    </div>
+    <input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="sp-archivo" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden>
+  </aside>
+
+  <aside class="panel" id="ajustes" aria-label="Ajustes" hidden>
+    <div class="cab"><h2>Ajustes</h2><button class="x" data-cierra="ajustes" aria-label="Cerrar ajustes">×</button></div>
+    <div class="con-dedo">
+      <h3 style="margin-top:0">Con los dedos</h3>
+      <dl class="teclas">
+        <dt><kbd>Título</kbd></dt><dd>Tócalo para elegir otra canción. El botón de al lado pone la que sigue.</dd>
+        <dt><kbd>Onda</kbd></dt><dd>Arrástrala para correr la canción. En la tira de abajo saltas a cualquier parte.</dd>
+        <dt><kbd>Disco</kbd></dt><dd>Gíralo para hacer scratch.</dd>
+        <dt><kbd>2 toques</kbd></dt><dd>En una perilla, la dejan en el centro.</dd>
+      </dl>
+    </div>
+    <label class="si-no" style="margin-top:8px"><input type="checkbox" id="s-cuant"> Calzar todo con el ritmo</label>
+    <label class="si-no"><input type="checkbox" id="s-tono"> Mantener el tono al cambiar el tempo</label>
+    <h3>Escuchar antes en audífonos</h3>
+    <p class="fino" style="margin:0 0 6px!important">Oyes la próxima canción antes de soltarla, como los DJ. Necesitas un cable divisor para DJ, de los que separan los dos lados: conecta el izquierdo al parlante y el derecho a tus audífonos. Sin el cable igual sirve para practicar con audífonos: en un oído va la mezcla y en el otro la que viene.</p>
+    <label class="si-no"><input type="checkbox" id="s-oido"> Separar parlante y audífonos</label>
+    <div id="oido-mas" hidden>
+      <p class="fino" style="margin:2px 0 8px!important">Mientras está prendido, la mezcla sale solo por el lado izquierdo. Comprueba que cada pitido suene donde corresponde:</p>
+      <div class="pitidos"><button class="chico" id="oido-p">Probar parlante</button><button class="chico" id="oido-a">Probar audífonos</button></div>
+      <div class="aj"><span id="oido-l">Qué oyes en los audífonos</span><div class="dos tres" id="oido-cual" role="group" aria-labelledby="oido-l" style="margin:0"><button data-v="auto">La que viene</button><button data-v="A">Plato A</button><button data-v="B">Plato B</button></div></div>
+      <div class="aj"><label for="s-oidovol">Volumen de los audífonos</label><input type="range" id="s-oidovol" min="0" max="1" step="0.02"></div>
+      <div class="aj"><label for="s-oidomez">Cuánto oyes también de la mezcla</label><input type="range" id="s-oidomez" min="0" max="1" step="0.02"><small>Con un poco de las dos sabes si van a tiempo.</small></div>
+    </div>
+    <div id="aj-manos">
+    <h3>Manos en el aire</h3>
+    <div class="aj"><button class="chico" id="s-ajustar" style="justify-self:start">Ajustar a mi mano</button><small id="ajuste-nota"></small></div>
+    <div class="aj"><label for="s-pellizco">Sensibilidad para tomar</label><input type="range" id="s-pellizco" min="0" max="1" step="0.05"><small>Si te cuesta tomar las cosas, súbela. Si se toman solas, bájala.</small></div>
+    <div class="aj"><label for="s-alcance">Alcance de las manos</label><input type="range" id="s-alcance" min="1" max="1.9" step="0.05"><small>Con más alcance recorres toda la mesa moviendo menos los brazos.</small></div>
+    <div class="aj"><label for="s-suave">Suavidad del movimiento</label><input type="range" id="s-suave" min="0" max="1" step="0.05"><small>Más suave tiembla menos, pero responde un poco más lento.</small></div>
+    <div class="aj"><label for="s-vista">Cómo se ve la cámara</label><select id="s-vista"><option value="color">Con los colores de los temas</option><option value="natural">Natural</option><option value="nada">Sin imagen, solo las manos</option></select></div>
+    <div class="aj"><label for="s-camara">Qué cámara usar</label><select id="s-camara"><option value="">La de siempre</option></select></div>
+    <label class="si-no"><input type="checkbox" id="s-espejo"> Imagen en espejo</label>
+    <label class="si-no"><input type="checkbox" id="s-compat"> Usar el detector anterior, si las manos fallan</label>
+    <h3>Gestos</h3>
+    <dl class="teclas">
+      <dt><kbd>Toque</kbd></dt><dd>Baja el índice de golpe, como en una tecla, para tocar un pad o un botón. Se enciende el que vas a tocar.</dd>
+      <dt><kbd>Pellizco</kbd></dt><dd>Junta pulgar e índice para tomar una perilla, un fader o el disco. Mueve la mano o gira la muñeca para cambiarlo. También toca pads.</dd>
+      <dt><kbd>Mano arriba</kbd></dt><dd>Abre la mano sobre la mesa y súbela: la música se cierra. Bájala y cae.</dd>
+    </dl>
+    </div>
+    <h3 class="con-mouse">Teclado</h3>
+    <dl class="teclas con-mouse">
+      <dt><kbd>A</kbd> <kbd>L</kbd></dt><dd>Play del plato A y del plato B</dd>
+      <dt><kbd>S</kbd> <kbd>K</kbd></dt><dd>Cue de A y de B</dd>
+      <dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd>Marcas de A. Del <kbd>7</kbd> al <kbd>0</kbd>, las de B</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Crossfader. <kbd>C</kbd> lo centra</dd>
+      <dt><kbd>M</kbd> <kbd>F</kbd></dt><dd>Cambiar de mesa y pantalla completa</dd>
+      <dt><kbd>N</kbd></dt><dd>En automático, mezclar ahora la que sigue</dd>
+    </dl>
+    <p class="fino" id="medida"></p>
+    <p class="fino">El seguimiento de manos usa MediaPipe Hands y TensorFlow Lite, de Google (licencia Apache 2.0), dentro de tu navegador.</p>
+  </aside>
+
+<style>
+.cortar{border:0;padding:20px 24px 0;margin:auto;width:min(760px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);overflow:auto;background:var(--hueso);color:var(--tinta);border-radius:18px;box-shadow:12px 16px 0 rgba(12,8,14,.38)}
+.cortar.para #co-g2{display:none!important}.cortar::backdrop{background:rgba(18,18,20,.72)}
+.cortar h2{font-size:28px;line-height:1.05;font-weight:850;font-stretch:108%;margin:0}
+.cortar canvas{display:block;width:100%;background:#fff;border-radius:10px;touch-action:none}
+#co-todo{height:54px;margin:14px 0 8px;cursor:pointer}#co-cerca{height:clamp(96px,20vh,150px);cursor:grab}#co-cerca:active{cursor:grabbing}
+.cortar .guia{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 18px;margin:8px 0 16px;line-height:1.4}.cortar .guia span:last-child{color:var(--gris)}
+.cortar .ops{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-items:end;margin:0 0 10px}
+.cortar .et{display:block;font-weight:650;margin:0 0 4px}.cortar .dos{margin:0}#co-largo{grid-template-columns:repeat(6,1fr)}#co-largo button{padding:0;font-variant-numeric:tabular-nums}
+.cortar .fuente{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.cortar.son #co-todo,.cortar.son .de-cancion,.cortar:not(.son) .de-sonido{display:none}.cortar.son #co-cerca{height:clamp(126px,28vh,212px);margin-top:14px;cursor:default}
+.cortar.son #co-g2{order:1}.cortar.son #co-g3{order:2}.cortar.son #co-g4{order:3}.cortar.son #co-g1{order:4}.cortar.son .ops{align-items:start;grid-template-rows:auto minmax(80px,auto)}.cortar:not(.son) #co-nota,.cortar.repite #co-nota,.cortar.son:not(.repite) #co-g4,.cortar.son:not(.ritmo) #co-g1{display:none}#co-nota{order:3;grid-column:1/-1;align-self:center;margin:0;color:var(--gris);line-height:1.4}.cortar.son #co-g4{align-self:center}#co-nombre{min-height:52px}
+.cortar .bots{position:sticky;bottom:0;margin:0 -24px;padding:12px 24px 20px;background:var(--hueso)}.cortar .liso{margin-left:auto;min-height:50px}
+.cortar :focus-visible{outline-color:var(--tinta);box-shadow:0 0 0 6px #fff}
+@media (max-height:720px) and (min-width:621px){.cortar .fuente{align-items:center}#co-nombre{min-height:44px}.cortar.son .ops{grid-template-rows:auto minmax(74px,auto)}.cortar .fuente .campo{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}.cortar.son #co-cerca{height:clamp(96px,24vh,144px);margin-top:10px}.cortar{padding:12px 22px 0}.cortar .cab{margin-bottom:4px}.cortar h2{font-size:24px}.cortar .campo,.cortar .campo select,.cortar .campo input{margin-top:0;margin-bottom:0}.cortar>.campo{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}#co-todo{height:36px;margin:10px 0 6px}#co-cerca{height:clamp(72px,15vh,100px)}.cortar .guia{margin:6px 0 8px}.cortar .ops{gap:10px 20px;margin-bottom:4px}.cortar .bots{margin:0 -22px;padding:10px 22px 14px}}
+@media (max-width:620px){.cortar.son .ops{grid-template-rows:none}.cortar{padding:16px 16px 0}.cortar .ops{grid-template-columns:1fr;margin-bottom:8px}.cortar .bots{margin:0 -16px;padding:12px 16px 16px}.cortar .bots>*{flex:1 1 auto}}
+</style>
+  <dialog class="cortar" id="cortar" aria-labelledby="tcor">
+    <div class="cab"><h2 id="tcor">Corta un pedazo</h2><button class="x" id="co-cerrar" aria-label="Cerrar">×</button></div>
+    <div class="fuente"><label class="campo">Canción o sonido<select id="co-cancion"></select></label><button type="button" class="chico" id="co-traer">Traer un archivo</button><input type="file" id="co-archivo" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.zip" hidden></div>
+    <canvas id="co-todo" aria-hidden="true"></canvas>
+    <canvas id="co-cerca" tabindex="0" role="slider" aria-label="Dónde empieza el pedazo"></canvas>
+    <p class="guia"><span id="co-donde" role="status"></span><span id="co-ayuda">Arrastra la onda hasta dejar en el marco lo que quieres.</span></p>
+    <div class="ops">
+      <div role="group" id="co-g1" aria-labelledby="co-l1"><span class="et" id="co-l1">Largo, en pulsos</span><div class="dos" id="co-largo"></div></div>
+      <div role="group" id="co-g2" aria-labelledby="co-l2"><span class="et" id="co-l2">Al tocar el pad</span><div class="dos" id="co-modo"><button type="button" data-v="0">Suena una vez</button><button type="button" data-v="1">Se repite</button></div></div>
+      <label class="campo" id="co-g3">Nombre en el pad<input type="text" id="co-nombre" maxlength="16" autocomplete="off"></label>
+      <label class="si-no" id="co-g4"><input type="checkbox" id="co-pegar" checked><span id="co-pegar-t">Pegar al ritmo</span></label>
+      <p id="co-nota">Suena apenas tocas el pad, a su velocidad. No espera el ritmo de la mezcla.</p>
+    </div>
+    <div class="bots"><button class="b2" id="co-oir">Escuchar</button><button class="b1" id="co-poner">Poner en el pad</button><button class="liso" id="co-vaciar" hidden>Vaciar este pad</button></div>
+  </dialog>
+
+<style>
+.elige{position:absolute;top:8px;right:8px;z-index:8;width:min(410px,calc(100% - 16px));background:var(--hueso);border-radius:16px;padding:14px 16px 16px;box-shadow:8px 11px 0 rgba(12,8,14,.36)}
+.elige h2{margin:0 0 10px;font-size:20px;line-height:1.1;font-weight:850;font-stretch:108%}.elige div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.elige button{display:grid;grid-template-rows:92px auto 1fr;justify-items:start;gap:6px;text-align:left;border:2px solid var(--tinta);border-radius:12px;background:#fff;padding:12px 13px 13px;line-height:1.32;font-size:15px}.elige button:hover{background:var(--a)}
+.elige svg{height:92px;width:auto;justify-self:center}.elige b{font-size:18px;font-weight:800}.elige :focus-visible{outline-color:var(--tinta);box-shadow:0 0 0 6px #fff}
+</style>
+  <section class="elige solo-dj" id="elige" role="dialog" aria-labelledby="telige" hidden>
+    <h2 id="telige">¿Cómo quieres el video?</h2>
+    <div>
+      <button id="g-vertical"><svg viewBox="0 0 64 104" aria-hidden="true"><rect x="2" y="2" width="60" height="100" rx="7" fill="#121214"/><path d="M5 14h27v51H5z" fill="var(--a)"/><path d="M32 14h27v51H32z" fill="var(--b)"/><path d="M5 68h27v31H9a4 4 0 0 1-4-4z" fill="var(--a)"/><path d="M32 68h27v27a4 4 0 0 1-4 4H32z" fill="var(--b)"/><path d="M8 9h12M23 9h5M33 9h9M45 9h11" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="8.500" fill="#121214"/><path d="M13 65c1-13 8-19 19-19s18 6 19 19z" fill="#121214"/><rect x="8" y="73" width="48" height="19" rx="3" fill="#f7f6f2"/><circle cx="18" cy="82.500" r="6.500" fill="#121214"/><circle cx="46" cy="82.500" r="6.500" fill="#121214"/><path d="M29 77v11M35 77v11" stroke="#121214" stroke-width="2.500"/></svg><b>Vertical</b><span>Tú arriba y la mesa abajo. Para TikTok, Reels y Shorts.</span></button>
+      <button id="g-horizontal"><svg viewBox="0 0 140 92" aria-hidden="true"><rect x="2" y="7" width="136" height="78" rx="7" fill="#121214"/><path d="M5 19h65v63H9a4 4 0 0 1-4-4z" fill="var(--a)"/><path d="M70 19h65v59a4 4 0 0 1-4 4H70z" fill="var(--b)"/><path d="M10 13h20M34 13h12M52 13h24M82 13h9M96 13h32" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="33" r="8" fill="#121214"/><path d="M50 62c1-13 8-18 20-18s19 5 20 18z" fill="#121214"/><rect x="17" y="51" width="106" height="28" rx="3" fill="#f7f6f2"/><circle cx="36" cy="65" r="10" fill="#121214"/><circle cx="104" cy="65" r="10" fill="#121214"/><path d="M58 56v18M66 56v18M74 56v18M82 56v18" stroke="#121214" stroke-width="2.500"/></svg><b>Horizontal</b><span>Tal como se ve en tu pantalla. Para YouTube.</span></button>
+    </div>
+  </section>
+
+<style>
+.fin{position:absolute;inset:0;z-index:7;display:grid;place-items:center;align-items:safe center;padding:16px;background:rgba(18,18,20,.72);overflow:auto}
+.fin .hoja{padding:22px 24px}.fin video{width:100%;max-height:46vh;border-radius:10px;background:#000;display:block;margin:12px 0 16px}.fin.alto video{width:auto;max-width:100%;max-height:54vh;margin-inline:auto}
+@media (max-width:480px){.fin .hoja{padding:16px 18px}.fin video{max-height:38vh;margin:10px 0 12px}.fin .bots{gap:8px}.fin .bots>*{flex:1 1 100%;min-height:46px}}
+</style>
+  <section id="estudio" aria-label="Estudio" hidden></section>
+
+  <section class="fin" id="fin" aria-labelledby="tfin" hidden>
+    <div class="hoja"><div class="cab" style="margin:0"><h2 id="tfin" style="font-size:28px;margin:0">Tu mezcla</h2><button class="x" data-cierra="fin" aria-label="Cerrar la grabación">×</button></div>
+      <video id="vfin" controls playsinline></video>
+      <div class="bots"><button class="b1" id="gvideo">Guardar video</button><button class="b2" id="gaudio">Guardar solo audio</button><button class="b2" id="gmusica">Dejarla en mi música</button></div>
+      <p class="fino" id="finaviso">Guárdala antes de cerrar: no queda ninguna copia.</p></div>
+  </section>
+</main>
+</div>
+
+<script src="js/temas.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/mesas.js"></script>
+<script src="js/manos.js"></script>
+<script src="js/spotify.js"></script>
+<script src="js/memoria.js"></script>
+<script src="js/estirar.js"></script>
+<script src="js/biblioteca.js"></script><script src="js/cortador.js"></script>
+<script src="js/tonos.js"></script><script src="js/auto.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
