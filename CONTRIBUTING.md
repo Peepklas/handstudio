@@ -6,8 +6,8 @@ Gracias por interesarte. Hay tres formas de ayudar, de la más fácil a la más 
 
 Abre [peepklas.github.io/handstudio](https://peepklas.github.io/handstudio/) y úsala unos minutos. Después:
 
-- Si algo falló, [reporta una falla](https://github.com/Peepklas/handstudio/issues/new?template=falla.md).
-- Si se te ocurre una mejora, [propón una idea](https://github.com/Peepklas/handstudio/issues/new?template=idea.md).
+- Si algo falló, [reporta una falla](https://github.com/Peepklas/handstudio/issues/new?labels=bug&title=Falla%3A%20&body=%2A%2A%C2%BFQu%C3%A9%20pas%C3%B3%3F%2A%2A%0A%0A%0A%2A%2A%C2%BFC%C3%B3mo%20se%20repite%3F%2A%2A%0A1.%20%0A2.%20%0A%0A%2A%2A%C2%BFEn%20qu%C3%A9%20parte%3F%2A%2A%20%28mesa%2C%20manos%2C%20mezcla%20autom%C3%A1tica%2C%20mi%20m%C3%BAsica%2C%20Estudio%2C%20grabar%29%0A%0A%0A%2A%2A%C2%BFC%C3%B3mo%20la%20usabas%3F%2A%2A%20%28manos%2C%20mouse%2C%20pantalla%20t%C3%A1ctil%2C%20teclado%29%0A%0A%0A%2A%2ANavegador%20y%20equipo%2A%2A%0A%0A).
+- Si se te ocurre una mejora, [propón una idea](https://github.com/Peepklas/handstudio/issues/new?labels=enhancement&title=Idea%3A%20&body=%2A%2A%C2%BFCu%C3%A1l%20es%20la%20idea%3F%2A%2A%0A%0A%0A%2A%2A%C2%BFPara%20qu%C3%A9%20servir%C3%ADa%3F%2A%2A%0A%0A%0A%2A%2A%C2%BFDe%20qu%C3%A9%20parte%20es%3F%2A%2A%20%28mesa%2C%20manos%2C%20mezcla%20autom%C3%A1tica%2C%20mi%20m%C3%BAsica%2C%20Estudio%2C%20grabar%29%0A%0A).
 
 Sirve mucho saber con qué navegador, qué equipo y qué cámara la probaste. Con las manos influyen la luz y la distancia a la cámara, así que cuéntalo también.
 
