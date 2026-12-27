@@ -1,0 +1,8 @@
+# Para que GitHub cuente como lenguaje del proyecto solo el código propio.
+lib/** linguist-vendored
+
+# Los modelos de las manos son archivos binarios, aunque terminen en .txt.
+lib/hand_landmarker.txt binary
+lib/mano.txt binary
+lib/mano-completa.txt binary
+lib/palma.txt binary

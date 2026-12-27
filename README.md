@@ -1,64 +1,154 @@
-<p align="center"><img src="docs/logo.svg" width="120" alt="Logo de HandStudio"></p>
+<p align="center"><img src="docs/logo.svg" width="110" alt="Logo de HandStudio"></p>
 
 <h1 align="center">HandStudio</h1>
 
 <p align="center"><b>Mezcla y crea música con tus manos.</b><br>
-Una mesa de DJ que se toca con las manos frente a la cámara, y un Estudio para hacer canciones.<br>
+Una mesa de DJ que se toca frente a la cámara, y un Estudio para hacer canciones.<br>
 Gratis, de código abierto y en el navegador.</p>
 
-<p align="center"><a href="https://peepklas.github.io/handstudio/"><b>Abrir HandStudio</b></a> · <a href="https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-horizontal.mp4">Ver el video</a></p>
+<p align="center">
+  <a href="https://peepklas.github.io/handstudio/"><img src="docs/boton-abrir.png" height="46" alt="Abrir HandStudio"></a>
+  &nbsp;
+  <a href="https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-horizontal.mp4"><img src="docs/boton-video.png" height="46" alt="Ver el video"></a>
+</p>
+
+<p align="center"><sub><a href="LICENSE">Licencia MIT</a> · JavaScript sin frameworks · Chrome y Edge · Tu cámara no sale de tu equipo</sub></p>
 
 <p align="center"><a href="https://peepklas.github.io/handstudio/"><img src="docs/anuncio.gif" width="640" alt="HandStudio funcionando: la mesa, las manos en el aire, la mezcla automática y el Estudio"></a></p>
 
+## Pruébala en un minuto
+
+1. Abre **[peepklas.github.io/handstudio](https://peepklas.github.io/handstudio/)** en Chrome o Edge, en un computador. No hay que instalar nada.
+2. Elige **Usar mis manos** y acepta la cámara. Si prefieres, elige **Usar mouse o pantalla**.
+3. Dale play a los dos platos y mueve el crossfader. El botón **Guía** te enseña a mezclar paso a paso.
+
 ## Qué trae
 
-- **Cuatro mesas:** Controlador, Club, Vinilo y Pads.
-- **Manos en el aire:** junta el pulgar con el índice para tomar una perilla, un volumen o un disco. También se usa con el mouse, con el dedo o con el teclado.
-- **Tu música:** arrastra tus canciones y sonidos. Quedan guardados en el navegador, y la mesa les mide el tempo, el tono y el volumen.
-- **Mezcla automática:** eliges varias canciones y la mesa las une sola, a tiempo. Puedes tomar cualquier control cuando quieras.
-- **Estudio:** una modalidad para hacer canciones, parecida a FL Studio pero más fácil. Graba voz, tiene autotune y exporta en MP3.
-- **Grabación:** guarda tu mezcla en audio o en video vertical.
-- **12 temas incluidos:** música original creada con código, lista para mezclar.
+### Cuatro mesas
 
-![La mesa de HandStudio](docs/captura-mesa.png)
+Cada una imita un tipo de equipo, no una marca. Se cambian con un clic y la música sigue sonando.
 
-## Cómo probarla
+![Las cuatro mesas: Controlador, Club, Vinilo y Pads](docs/mesas.jpg)
 
-**Lo más fácil:** abre [peepklas.github.io/handstudio](https://peepklas.github.io/handstudio/) en Chrome o Edge. No hay que instalar nada.
+### Se toca con las manos
 
-**En tu computador:** necesitas [Node.js](https://nodejs.org). Descarga este repositorio y, en su carpeta, corre:
+La cámara sigue tus dos manos. La mesa las dibuja como guantes sobre los controles y te dice qué estás moviendo.
+
+<p align="center"><img src="docs/manos.gif" width="640" alt="Dos manos toman una perilla, un volumen y el crossfader en el aire"></p>
+
+| Gesto | Qué hace |
+| --- | --- |
+| **Pellizco** | Junta el pulgar con el índice para tomar una perilla, un volumen o un disco. Mueve la mano o gira la muñeca para cambiarlo. |
+| **Toque** | Baja el índice de golpe, como en una tecla, para tocar un pad o un botón. |
+| **Mano arriba** | Abre la mano sobre la mesa y súbela: la música se cierra de a poco. Bájala y cae. |
+
+En **Ajustes** puedes calibrarla a tu mano, cambiar la sensibilidad y el alcance, y elegir qué cámara usar.
+
+### O se mezcla sola
+
+Eliges varias canciones y la mesa las une a tiempo. Mueve los mismos controles que moverías tú: el crossfader, los graves, los filtros y el tempo. Si tomas un control, ese control es tuyo.
+
+![La mezcla automática en tres pasos](docs/mezcla.jpg)
+
+### Tu música
+
+- Arrastra canciones, sonidos, un ZIP o una carpeta entera. Quedan guardados en tu navegador.
+- A cada canción le mide el tempo, el tono y el volumen, y te muestra cuáles combinan.
+- Los pads pueden tocar pedazos de tus canciones y tus propios sonidos.
+- Trae **12 temas originales** para empezar. Son música calculada con código: no hay ninguna grabación.
+
+### El Estudio
+
+Una modalidad para hacer canciones desde cero, parecida a FL Studio pero más fácil.
+
+- Partes de un estilo: Reggaetón, Trap, House, Techno, Lo-fi, Cumbia, Drum and bass o Retro ochentero. También puedes partir de cero.
+- Armas batería, bajo, acordes y melodía con cuadros o con un piano.
+- Grabas tu voz, con autotune.
+- Exportas en MP3, en WAV con las pistas separadas, o llevas la canción directo a la mesa de DJ.
+
+![El Estudio](docs/captura-estudio.png)
+
+### Y además
+
+- **Graba tu mezcla** en audio o en video: vertical para TikTok, Reels y Shorts, u horizontal para YouTube.
+- **Escucha antes en audífonos** la canción que viene, como los DJ, con un cable divisor.
+- **Mantiene el tono** de una canción cuando le cambias el tempo, si lo activas en Ajustes.
+
+## Controles
+
+**Con el teclado**
+
+| Tecla | Qué hace |
+| --- | --- |
+| <kbd>A</kbd> <kbd>L</kbd> | Play del plato A y del plato B |
+| <kbd>S</kbd> <kbd>K</kbd> | Cue de A y de B |
+| <kbd>1</kbd> a <kbd>4</kbd> | Marcas de A. Del <kbd>7</kbd> al <kbd>0</kbd>, las de B |
+| <kbd>←</kbd> <kbd>→</kbd> | Crossfader. <kbd>C</kbd> lo centra |
+| <kbd>M</kbd> | Cambiar de mesa |
+| <kbd>F</kbd> | Pantalla completa |
+| <kbd>N</kbd> | En automático, mezclar ahora la que sigue |
+
+**Con el mouse o el dedo**
+
+| Dónde | Qué hace |
+| --- | --- |
+| Título de la canción | Tócalo para elegir otra |
+| Onda | Arrástrala para correr la canción |
+| Disco | Gíralo para hacer scratch |
+| Perilla | Dos toques o doble clic la dejan en el centro |
+
+## Cómo está hecho
+
+Es JavaScript puro, sin frameworks y sin paso de compilación: lo que ves en el repositorio es lo que corre. Son unas 6.000 líneas de código propio.
+
+- **Sonido:** Web Audio. Los platos y el Estudio corren en el hilo de audio (AudioWorklet).
+- **Manos:** dos redes chicas de MediaPipe Hands sobre TensorFlow Lite. Corren en segundo plano, dentro de tu navegador.
+- **Trabajo pesado:** analizar canciones, crear los temas y exportar se hacen en Web Workers, para que la mesa no se trabe.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/app.js` | Junta todo: dibuja la escena y recibe manos, mouse, dedos y teclado |
+| `js/mesas.js` | Las cuatro mesas |
+| `js/motor.js`, `js/plato-dsp.js` | El sonido: platos, mezclador, efectos y grabación |
+| `js/manos.js`, `js/ojo.js` | La cámara: encuentra las manos y entiende los gestos |
+| `js/analisis.js`, `js/tonos.js` | Mide el ritmo y el tono de cualquier canción |
+| `js/auto.js` | La mezcla automática |
+| `js/estudio*.js`, `js/afinar.js` | El Estudio y el autotune |
+| `js/temas.js` | Los 12 temas incluidos |
+| `lib/` | MediaPipe, TensorFlow Lite y lamejs, sin cambios |
+
+## Correrla en tu computador
+
+Necesitas [Node.js](https://nodejs.org). Descarga este repositorio y, en su carpeta, corre:
 
 ```
 node servidor.js . 8123
 ```
 
-Después abre `http://localhost:8123` en Chrome o Edge. La cámara y el micrófono solo funcionan en `localhost` o en un sitio con https.
+Después abre `http://localhost:8123` en Chrome o Edge. Sirve cualquier servidor de archivos estáticos. La cámara y el micrófono solo funcionan en `localhost` o en un sitio con https.
 
-![El Estudio](docs/captura-estudio.png)
+## Cómo ayudar
 
-## Video
+Lo que más sirve es que la pruebes y cuentes cómo te fue.
 
-- [Anuncio horizontal](https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-horizontal.mp4)
-- [Anuncio vertical](https://peepklas.github.io/handstudio/docs/video/handstudio-anuncio-vertical.mp4)
-
-## Ideas y fallas
-
-Si algo no funciona o se te ocurre una mejora, cuéntalo en los [issues](https://github.com/Peepklas/handstudio/issues). Sirve mucho saber con qué navegador y qué cámara la probaste.
+- **¿Algo falló?** [Reporta una falla](https://github.com/Peepklas/handstudio/issues/new?template=falla.md).
+- **¿Se te ocurre una mejora?** [Propón una idea](https://github.com/Peepklas/handstudio/issues/new?template=idea.md).
+- **¿Quieres meter mano en el código?** Lee [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Lo que ya se sabe que está flojo:
 
 - En celular está poco probada.
 - La mezcla automática mide mal las canciones que se aceleran mucho.
 
-## Qué no funciona fuera de Claude
-
-La página nació dentro de Claude. La parte de **Mi Spotify**, que trae tus listas, usa la conexión de Claude con Spotify y fuera de ahí no aparece. Todo lo demás funciona igual.
-
 ## Privacidad
 
 - La cámara y el micrófono se procesan en tu equipo. La página no envía imagen, sonido ni canciones a ningún servidor.
 - Tus canciones, sonidos y ajustes quedan guardados solo en tu navegador.
 - La página no carga nada de otros sitios: los programas, las tipografías y los modelos van dentro de esta carpeta.
+
+## Qué no funciona fuera de Claude
+
+La página nació dentro de Claude. La parte de **Mi Spotify**, que trae tus listas, usa la conexión de Claude con Spotify y fuera de ahí no aparece. Todo lo demás funciona igual.
 
 ## Piezas de otras personas
 
