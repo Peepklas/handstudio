@@ -10,7 +10,7 @@
   let enEstudio = false, estudioListo = false, parado = false, recuperando = Promise.resolve(); // en qué modalidad está la página
 
   /* ---------- lo que se recuerda entre visitas ---------- */
-  const CLAVE = 'manos-al-aire:1'; let memo = {}; try { memo = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (_) {}
+  /* nombre anterior de la app: se conserva para no perder los ajustes */ const CLAVE = 'manos-al-aire:1'; let memo = {}; try { memo = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (_) {}
   const recordar = o => { Object.assign(memo, o); try { localStorage.setItem(CLAVE, JSON.stringify(memo)); } catch (_) {} };
   Object.assign(Manos.cfg, memo.manos || {}); let vista = memo.vista || 'color', cuantizar = memo.cuantizar !== false, tono = memo.tono !== false;
 

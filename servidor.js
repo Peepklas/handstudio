@@ -1,4 +1,4 @@
-/* Servidor mínimo para probar Manos al aire en tu propio computador: node servidor.js . 8123
+/* Servidor mínimo para probar HandStudio en tu propio computador: node servidor.js . 8123
    Solo responde a este equipo (127.0.0.1) y solo entrega archivos de la carpeta indicada. */
 const http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.resolve(process.argv[2] || '.'), puerto = +process.argv[3] || 8123;

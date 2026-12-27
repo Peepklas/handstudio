@@ -771,7 +771,7 @@ const Estudio = (() => {
 
   /* ---------- una copia del proyecto, para respaldarlo o abrirlo en otro equipo ----------
      Lleva también los sonidos tuyos que use */
-  const TIPO = 'manos-al-aire/estudio', deTexto = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  /* nombre anterior de la app: así se siguen abriendo los proyectos ya guardados */ const TIPO = 'manos-al-aire/estudio', deTexto = t => { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
   async function enTexto(f) { const u = new Uint8Array(await f.arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(t); }
   async function copiaDelProyecto() {
     const sonidos = []; for (const k of new Set(P.canales.map(c => c.son))) { const s = !M.porId.has(k) && puente.sonidos().find(x => x.clave === k); if (!s) continue; sonidos.push({ clave: k, nombre: s.nombre, archivo: s.archivo.name, tipo: s.archivo.type, fecha: s.archivo.lastModified, dur: s.dur, ritmo: s.ritmo, datos: await enTexto(s.archivo) }); }

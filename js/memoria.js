@@ -5,7 +5,7 @@ const Memoria = (() => {
   /* cinco cajones: los datos de cada canción o sonido (ritmo, marcas, onda) cambian seguido, el archivo se copia una sola vez,
      los cortes son lo que pusiste en los pads, los listos son los temas con que parte la mesa, para no hacerlos en cada visita,
      y los proyectos son las canciones que haces en el estudio */
-  const BASE = 'manos-al-aire', DATOS = 'canciones', ARCHIVOS = 'archivos', CORTES = 'cortes', LISTOS = 'listos', PROYECTOS = 'proyectos'; let abierta = null;
+  /* se conserva el nombre anterior de la app, para no perder lo guardado */ const BASE = 'manos-al-aire', DATOS = 'canciones', ARCHIVOS = 'archivos', CORTES = 'cortes', LISTOS = 'listos', PROYECTOS = 'proyectos'; let abierta = null;
   const listo = r => new Promise((s, n) => { r.onsuccess = () => s(r.result); r.onerror = () => n(r.error); });
   const cerrada = t => new Promise((s, n) => { t.oncomplete = () => s(true); t.onabort = t.onerror = () => n(t.error); });
 
